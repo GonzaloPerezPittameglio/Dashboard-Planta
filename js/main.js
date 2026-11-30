@@ -129,6 +129,22 @@ function normalizeTxt(str) {
         .trim();
 }
 
+function getMonthIndex(fechaStr) {
+    if (!fechaStr) return -1;
+    const s = String(fechaStr).trim();
+    const m1 = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+    if (m1) {
+        const idx = parseInt(m1[2], 10) - 1;
+        if (idx >= 0 && idx < 12) return idx;
+    }
+    const m2 = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+    if (m2) {
+        const idx = parseInt(m2[2], 10) - 1;
+        if (idx >= 0 && idx < 12) return idx;
+    }
+    return -1;
+}
+
 function getMonthKey(fechaStr) {
     if (!fechaStr) return "Sin fecha";
     const s = String(fechaStr).trim();
@@ -1161,6 +1177,51 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
 }
 
 // ============================================================================
+// ALTERNAR VISTA EN COSTE TOTAL DE PLANTA (ACUMULADO vs PROMEDIO MENSUAL)
+// ============================================================================
+function cambiarVistaCostePlanta(vista) {
+    const vAcum = document.getElementById("vistaCosteAcumulado");
+    const vMens = document.getElementById("vistaCosteMensual");
+    const btnAcum = document.getElementById("btn_vista_acumulado");
+    const btnMens = document.getElementById("btn_vista_mensual");
+    const lblMens = document.getElementById("lbl_vista_mensual");
+
+    if (!vAcum || !vMens) return;
+
+    if (vista === "mensual") {
+        vAcum.classList.add("hidden");
+        vMens.classList.remove("hidden");
+
+        if (btnMens) {
+            btnMens.className = "bg-slate-900 px-5 py-3 rounded-xl border-2 border-emerald-400 text-right transition cursor-pointer shadow-lg";
+        }
+        if (lblMens) {
+            lblMens.className = "text-[11px] uppercase tracking-wider text-emerald-300 font-semibold";
+        }
+        if (btnAcum) {
+            btnAcum.className = "bg-slate-900/70 hover:bg-slate-900 px-5 py-3 rounded-xl border border-slate-600 text-right transition cursor-pointer";
+        }
+    } else {
+        vMens.classList.add("hidden");
+        vAcum.classList.remove("hidden");
+
+        if (btnAcum) {
+            btnAcum.className = "bg-slate-900 px-5 py-3 rounded-xl border-2 border-cyan-400 text-right transition cursor-pointer shadow-lg";
+        }
+        if (btnMens) {
+            btnMens.className = "bg-slate-900/70 hover:bg-slate-900 px-5 py-3 rounded-xl border border-slate-600 text-right transition cursor-pointer";
+        }
+        if (lblMens) {
+            lblMens.className = "text-[11px] uppercase tracking-wider text-slate-400 font-semibold";
+        }
+    }
+
+    setTimeout(() => {
+        Object.values(charts).forEach(ch => ch && ch.resize());
+    }, 30);
+}
+
+// ============================================================================
 // GRÁFICO INTERACTIVO DE DOBLE NIVEL: COSTE TOTAL DE PLANTA (5 SECTORES)
 // ============================================================================
 function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) {
@@ -1212,6 +1273,110 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     // Total General de Planta
     const totalPlanta = totEnergia + totRrhh + totSubproductos + totCostesGenerales + totObras;
     setText("coste_planta_total", fmtMoney(totalPlanta));
+
+    // Cálculo mensual (Enero a Diciembre) para barras apiladas y promedio mensual
+    const mesesNombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    const arrEnergia = Array(12).fill(0);
+    const arrRrhh = Array(12).fill(0);
+    const arrSubproductos = Array(12).fill(0);
+    const arrCostesGen = Array(12).fill(0);
+    const arrObras = Array(12).fill(0);
+
+    rowsPrincipal.forEach(r => {
+        const mIdx = getMonthIndex(col(r, "fecha"));
+        if (mIdx < 0) return;
+
+        arrEnergia[mIdx] += num(col(r, "costo_energia_m1_ts1")) + num(col(r, "costo_energia_m1_ts2")) + num(col(r, "costo_energia_m1_ts3")) +
+                            num(col(r, "costo_energia_m2_ts1")) + num(col(r, "costo_energia_m2_ts2")) + num(col(r, "costo_energia_m2_ts3"));
+        arrRrhh[mIdx] += num(col(r, "plata_hs_normales")) + num(col(r, "plata_hs_extra")) + num(col(r, "plata_hs_licencia"));
+        arrSubproductos[mIdx] += num(col(r, "costo_biosolidos")) + num(col(r, "costo_rsu"));
+        arrCostesGen[mIdx] += num(col(r, "panol_plata_consumida")) + (num(col(r, "costo_polimero")) || num(col(r, "costo_insumos")));
+        arrObras[mIdx] += num(col(r, "exp_reparaciones")) + num(col(r, "inv_obras")) + num(col(r, "inv_equipamiento"));
+    });
+
+    if (arrRrhh.reduce((a, b) => a + b, 0) === 0) {
+        rowsRrhh.forEach(r => {
+            const mIdx = getMonthIndex(col(r, "fecha"));
+            if (mIdx >= 0) {
+                arrRrhh[mIdx] += num(col(r, "plata_hs_normales")) + num(col(r, "plata_hs_extra")) + num(col(r, "plata_hs_licencia"));
+            }
+        });
+    }
+
+    rowsCombustible.forEach(r => {
+        const mIdx = getMonthIndex(col(r, "fecha"));
+        if (mIdx >= 0) {
+            arrCostesGen[mIdx] += num(col(r, "plata"));
+        }
+    });
+
+    let mesesConDatos = 0;
+    for (let i = 0; i < 12; i++) {
+        if ((arrEnergia[i] + arrRrhh[i] + arrSubproductos[i] + arrCostesGen[i] + arrObras[i]) > 0) {
+            mesesConDatos++;
+        }
+    }
+    const promedioMensual = mesesConDatos > 0 ? totalPlanta / mesesConDatos : totalPlanta;
+    setText("coste_planta_promedio_mensual", fmtMoney(promedioMensual));
+
+    // Dibujar Gráfico de Barras Apiladas (Enero a Diciembre)
+    destroyChart("chartCostePlantaMensual");
+    const ctxMens = document.getElementById("chartCostePlantaMensual");
+    if (ctxMens) {
+        charts["chartCostePlantaMensual"] = new Chart(ctxMens, {
+            type: "bar",
+            data: {
+                labels: mesesNombres,
+                datasets: [
+                    { label: "Energía", data: arrEnergia, backgroundColor: "#facc15", borderWidth: 0 },
+                    { label: "Recursos Humanos", data: arrRrhh, backgroundColor: "#10b981", borderWidth: 0 },
+                    { label: "SubProductos", data: arrSubproductos, backgroundColor: "#fb923c", borderWidth: 0 },
+                    { label: "Costes Generales", data: arrCostesGen, backgroundColor: "#a78bfa", borderWidth: 0 },
+                    { label: "Obras", data: arrObras, backgroundColor: "#38bdf8", borderWidth: 0, borderRadius: { topLeft: 4, topRight: 4 } }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: {
+                        position: "top",
+                        labels: { color: "#ffffff", font: { size: 12 }, padding: 14 }
+                    },
+                    tooltip: {
+                        backgroundColor: "#0f172a",
+                        titleColor: "#ffffff",
+                        bodyColor: "#ffffff",
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y || 0)}`,
+                            footer: (items) => {
+                                const sum = items.reduce((a, b) => a + (b.parsed.y || 0), 0);
+                                return `Total Mes: ${fmtMoney(sum)}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        ticks: { color: "#ffffff", font: { size: 11 } },
+                        grid: { color: "#1e293b" }
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#94a3b8",
+                            font: { size: 11 },
+                            callback: (val) => "$ " + Number(val).toLocaleString("es-AR")
+                        },
+                        grid: { color: "#1e293b" }
+                    }
+                }
+            }
+        });
+    }
 
     // Configuración de los 5 sub-gráficos
     const subgraficos = [
