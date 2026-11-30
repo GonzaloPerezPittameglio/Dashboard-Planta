@@ -1157,14 +1157,14 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
     setText("gest_inv_equipamiento", fmtMoney(sumCol(rowsPrincipal, "inv_equipamiento")));
     setText("gest_exp_reparaciones", fmtMoney(sumCol(rowsPrincipal, "exp_reparaciones")));
 
-    renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh);
+    renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible);
 }
 
 // ============================================================================
-// GRÁFICO INTERACTIVO DE DOBLE NIVEL: COSTE TOTAL DE PLANTA
+// GRÁFICO INTERACTIVO DE DOBLE NIVEL: COSTE TOTAL DE PLANTA (5 SECTORES)
 // ============================================================================
-function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh) {
-    // 1. Sub-datos de ENERGÍA ($)
+function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) {
+    // 1. ENERGÍA ($): TS1, TS2 y TS3 del M1 y M2
     const eM1Ts1 = sumCol(rowsPrincipal, "costo_energia_m1_ts1");
     const eM1Ts2 = sumCol(rowsPrincipal, "costo_energia_m1_ts2");
     const eM1Ts3 = sumCol(rowsPrincipal, "costo_energia_m1_ts3");
@@ -1173,24 +1173,47 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh) {
     const eM2Ts3 = sumCol(rowsPrincipal, "costo_energia_m2_ts3");
     const totEnergia = eM1Ts1 + eM1Ts2 + eM1Ts3 + eM2Ts1 + eM2Ts2 + eM2Ts3;
 
-    // 2. Sub-datos de HORAS ($)
+    // 2. RECURSOS HUMANOS ($): Horas Normales, Extra y Licencia
     const hsNorm = sumCol(rowsPrincipal, "plata_hs_normales") || sumCol(rowsRrhh, "plata_hs_normales");
     const hsExt = sumCol(rowsPrincipal, "plata_hs_extra") || sumCol(rowsRrhh, "plata_hs_extra");
     const hsLic = sumCol(rowsPrincipal, "plata_hs_licencia") || sumCol(rowsRrhh, "plata_hs_licencia");
-    const totHoras = hsNorm + hsExt + hsLic;
+    const totRrhh = hsNorm + hsExt + hsLic;
 
-    // 3. Sub-datos de COSTES OPERATIVOS E INVERSIONES ($)
-    const cRsu = sumCol(rowsPrincipal, "costo_rsu");
-    const cBio = sumCol(rowsPrincipal, "costo_biosolidos");
+    // 3. SUBPRODUCTOS ($): Biosólidos M1 y M2 por separado + RSU (Arenas M1 y M2 juntos)
+    const cBioTot = sumCol(rowsPrincipal, "costo_biosolidos");
+    const cBioM1Directo = sumCol(rowsPrincipal, "costo_biosolidos_m1");
+    const cBioM2Directo = sumCol(rowsPrincipal, "costo_biosolidos_m2");
+    let cBioM1 = 0;
+    let cBioM2 = 0;
+    if ((cBioM1Directo + cBioM2Directo) > 0) {
+        cBioM1 = cBioM1Directo;
+        cBioM2 = cBioM2Directo;
+    } else {
+        const tonBioM1 = sumCol(rowsPrincipal, "biosolidos_ton_m1") || sumCol(rowsPrincipal, "biosolidos_m1");
+        const tonBioM2 = sumCol(rowsPrincipal, "biosolidos_ton_m2") || sumCol(rowsPrincipal, "biosolidos_m2");
+        const tonBioSum = tonBioM1 + tonBioM2;
+        cBioM1 = tonBioSum > 0 ? cBioTot * (tonBioM1 / tonBioSum) : cBioTot / 2;
+        cBioM2 = tonBioSum > 0 ? cBioTot * (tonBioM2 / tonBioSum) : cBioTot / 2;
+    }
+    const cRsuArenas = sumCol(rowsPrincipal, "costo_rsu");
+    const totSubproductos = cBioM1 + cBioM2 + cRsuArenas;
+
+    // 4. COSTES GENERALES ($): Pañol, Combustible e Insumos (Polímero)
     const cPanol = sumCol(rowsPrincipal, "panol_plata_consumida");
-    const cInvExp = sumCol(rowsPrincipal, "inv_obras") + sumCol(rowsPrincipal, "inv_equipamiento") + sumCol(rowsPrincipal, "exp_reparaciones");
-    const totCostes = cRsu + cBio + cPanol + cInvExp;
+    const cCombustible = sumCol(rowsCombustible, "plata");
+    const cPolimero = sumCol(rowsPrincipal, "costo_polimero") || sumCol(rowsPrincipal, "costo_insumos");
+    const totCostesGenerales = cPanol + cCombustible + cPolimero;
+
+    // 5. OBRAS ($): Explotaciones e Inversiones
+    const cExplotaciones = sumCol(rowsPrincipal, "exp_reparaciones");
+    const cInversiones = sumCol(rowsPrincipal, "inv_obras") + sumCol(rowsPrincipal, "inv_equipamiento");
+    const totObras = cExplotaciones + cInversiones;
 
     // Total General de Planta
-    const totalPlanta = totEnergia + totHoras + totCostes;
+    const totalPlanta = totEnergia + totRrhh + totSubproductos + totCostesGenerales + totObras;
     setText("coste_planta_total", fmtMoney(totalPlanta));
 
-    // Configuración de los 3 sub-gráficos
+    // Configuración de los 5 sub-gráficos
     const subgraficos = [
         {
             titulo: "Desglose: Energía (M1 y M2)",
@@ -1200,18 +1223,32 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh) {
             colors: ["#fde047", "#facc15", "#eab308", "#38bdf8", "#0284c7", "#0369a1"]
         },
         {
-            titulo: "Desglose: Horas de Personal",
-            subtotal: totHoras,
+            titulo: "Desglose: Recursos Humanos",
+            subtotal: totRrhh,
             labels: ["Horas Normales", "Horas Extra", "Horas Licencia"],
             data: [hsNorm, hsExt, hsLic],
             colors: ["#10b981", "#34d399", "#059669"]
         },
         {
-            titulo: "Desglose: Costes e Inversiones",
-            subtotal: totCostes,
-            labels: ["Coste RSU", "Coste Biosólidos (M1 y M2)", "Consumo Pañol", "Inversiones y Explotaciones"],
-            data: [cRsu, cBio, cPanol, cInvExp],
-            colors: ["#fb923c", "#d97706", "#a78bfa", "#6366f1"]
+            titulo: "Desglose: SubProductos",
+            subtotal: totSubproductos,
+            labels: ["Biosólidos M1", "Biosólidos M2", "RSU (Arenas M1 y M2)"],
+            data: [cBioM1, cBioM2, cRsuArenas],
+            colors: ["#f59e0b", "#d97706", "#38bdf8"]
+        },
+        {
+            titulo: "Desglose: Costes Generales",
+            subtotal: totCostesGenerales,
+            labels: ["Pañol", "Combustible", "Insumos (Polímero)"],
+            data: [cPanol, cCombustible, cPolimero],
+            colors: ["#a78bfa", "#f43f5e", "#c084fc"]
+        },
+        {
+            titulo: "Desglose: Obras",
+            subtotal: totObras,
+            labels: ["Explotaciones", "Inversiones"],
+            data: [cExplotaciones, cInversiones],
+            colors: ["#6366f1", "#22d3ee"]
         }
     ];
 
@@ -1260,17 +1297,17 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh) {
         });
     }
 
-    // Dibujar Gráfico Principal (Energía, Horas, Costes)
+    // Dibujar Gráfico Principal (5 sectores)
     destroyChart("chartCostePlantaPrincipal");
     const ctxPrin = document.getElementById("chartCostePlantaPrincipal");
     if (ctxPrin) {
         charts["chartCostePlantaPrincipal"] = new Chart(ctxPrin, {
             type: "doughnut",
             data: {
-                labels: ["Energía", "Horas", "Costes"],
+                labels: ["Energía", "Recursos Humanos", "SubProductos", "Costes Generales", "Obras"],
                 datasets: [{
-                    data: [totEnergia, totHoras, totCostes],
-                    backgroundColor: ["#facc15", "#10b981", "#fb923c"],
+                    data: [totEnergia, totRrhh, totSubproductos, totCostesGenerales, totObras],
+                    backgroundColor: ["#facc15", "#10b981", "#fb923c", "#a78bfa", "#38bdf8"],
                     hoverOffset: 10,
                     borderWidth: 0
                 }]
@@ -1293,7 +1330,7 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh) {
                 plugins: {
                     legend: {
                         position: "right",
-                        labels: { color: "#ffffff", font: { size: 12, weight: "bold" }, padding: 16 }
+                        labels: { color: "#ffffff", font: { size: 12, weight: "bold" }, padding: 14 }
                     },
                     tooltip: {
                         backgroundColor: "#0f172a",
