@@ -442,7 +442,6 @@ function renderResumen(rows) {
     renderSimpleBar("chartMensualArenas", mLabels, mLabels.map(k => mensual[k].arenas), "Arenas (Ton)", "#fb923c");
     renderSimpleBar("chartMensualPolimero", mLabels, mLabels.map(k => mensual[k].polimero), "Polímero (Kg)", "#818cf8");
 
-    // GRAFICO DE ENERGÍA TOTAL POR MÓDULO
     destroyChart("chartEnergiaSectores");
     const ctxES = document.getElementById("chartEnergiaSectores");
     if (ctxES) {
@@ -1274,31 +1273,61 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const totalPlanta = totEnergia + totRrhh + totSubproductos + totCostesGenerales + totObras;
     setText("coste_planta_total", fmtMoney(totalPlanta));
 
-    // Cálculo mensual (Enero a Diciembre) para barras apiladas y promedio mensual
+    // Cálculo mensual detallado (Enero a Diciembre) para barras apiladas y tooltip individual por color
     const mesesNombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-    const arrEnergia = Array(12).fill(0);
-    const arrRrhh = Array(12).fill(0);
-    const arrSubproductos = Array(12).fill(0);
-    const arrCostesGen = Array(12).fill(0);
-    const arrObras = Array(12).fill(0);
+    const detMes = Array.from({ length: 12 }, () => ({
+        eM1Ts1: 0, eM1Ts2: 0, eM1Ts3: 0, eM2Ts1: 0, eM2Ts2: 0, eM2Ts3: 0,
+        hsNorm: 0, hsExt: 0, hsLic: 0,
+        bioM1: 0, bioM2: 0, rsu: 0,
+        panol: 0, comb: 0, pol: 0,
+        exp: 0, inv: 0
+    }));
 
     rowsPrincipal.forEach(r => {
         const mIdx = getMonthIndex(col(r, "fecha"));
         if (mIdx < 0) return;
+        const d = detMes[mIdx];
 
-        arrEnergia[mIdx] += num(col(r, "costo_energia_m1_ts1")) + num(col(r, "costo_energia_m1_ts2")) + num(col(r, "costo_energia_m1_ts3")) +
-                            num(col(r, "costo_energia_m2_ts1")) + num(col(r, "costo_energia_m2_ts2")) + num(col(r, "costo_energia_m2_ts3"));
-        arrRrhh[mIdx] += num(col(r, "plata_hs_normales")) + num(col(r, "plata_hs_extra")) + num(col(r, "plata_hs_licencia"));
-        arrSubproductos[mIdx] += num(col(r, "costo_biosolidos")) + num(col(r, "costo_rsu"));
-        arrCostesGen[mIdx] += num(col(r, "panol_plata_consumida")) + (num(col(r, "costo_polimero")) || num(col(r, "costo_insumos")));
-        arrObras[mIdx] += num(col(r, "exp_reparaciones")) + num(col(r, "inv_obras")) + num(col(r, "inv_equipamiento"));
+        d.eM1Ts1 += num(col(r, "costo_energia_m1_ts1"));
+        d.eM1Ts2 += num(col(r, "costo_energia_m1_ts2"));
+        d.eM1Ts3 += num(col(r, "costo_energia_m1_ts3"));
+        d.eM2Ts1 += num(col(r, "costo_energia_m2_ts1"));
+        d.eM2Ts2 += num(col(r, "costo_energia_m2_ts2"));
+        d.eM2Ts3 += num(col(r, "costo_energia_m2_ts3"));
+
+        d.hsNorm += num(col(r, "plata_hs_normales"));
+        d.hsExt += num(col(r, "plata_hs_extra"));
+        d.hsLic += num(col(r, "plata_hs_licencia"));
+
+        const bioFila = num(col(r, "costo_biosolidos"));
+        const bioM1Dir = num(col(r, "costo_biosolidos_m1"));
+        const bioM2Dir = num(col(r, "costo_biosolidos_m2"));
+        if ((bioM1Dir + bioM2Dir) > 0) {
+            d.bioM1 += bioM1Dir;
+            d.bioM2 += bioM2Dir;
+        } else {
+            const t1 = num(col(r, "biosolidos_ton_m1")) || num(col(r, "biosolidos_m1"));
+            const t2 = num(col(r, "biosolidos_ton_m2")) || num(col(r, "biosolidos_m2"));
+            const tSum = t1 + t2;
+            d.bioM1 += tSum > 0 ? bioFila * (t1 / tSum) : bioFila / 2;
+            d.bioM2 += tSum > 0 ? bioFila * (t2 / tSum) : bioFila / 2;
+        }
+        d.rsu += num(col(r, "costo_rsu"));
+
+        d.panol += num(col(r, "panol_plata_consumida"));
+        d.pol += num(col(r, "costo_polimero")) || num(col(r, "costo_insumos"));
+
+        d.exp += num(col(r, "exp_reparaciones"));
+        d.inv += num(col(r, "inv_obras")) + num(col(r, "inv_equipamiento"));
     });
 
-    if (arrRrhh.reduce((a, b) => a + b, 0) === 0) {
+    if (detMes.reduce((acc, d) => acc + d.hsNorm + d.hsExt + d.hsLic, 0) === 0) {
         rowsRrhh.forEach(r => {
             const mIdx = getMonthIndex(col(r, "fecha"));
             if (mIdx >= 0) {
-                arrRrhh[mIdx] += num(col(r, "plata_hs_normales")) + num(col(r, "plata_hs_extra")) + num(col(r, "plata_hs_licencia"));
+                detMes[mIdx].hsNorm += num(col(r, "plata_hs_normales"));
+                detMes[mIdx].hsExt += num(col(r, "plata_hs_extra"));
+                detMes[mIdx].hsLic += num(col(r, "plata_hs_licencia"));
             }
         });
     }
@@ -1306,9 +1335,15 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     rowsCombustible.forEach(r => {
         const mIdx = getMonthIndex(col(r, "fecha"));
         if (mIdx >= 0) {
-            arrCostesGen[mIdx] += num(col(r, "plata"));
+            detMes[mIdx].comb += num(col(r, "plata"));
         }
     });
+
+    const arrEnergia = detMes.map(d => d.eM1Ts1 + d.eM1Ts2 + d.eM1Ts3 + d.eM2Ts1 + d.eM2Ts2 + d.eM2Ts3);
+    const arrRrhh = detMes.map(d => d.hsNorm + d.hsExt + d.hsLic);
+    const arrSubproductos = detMes.map(d => d.bioM1 + d.bioM2 + d.rsu);
+    const arrCostesGen = detMes.map(d => d.panol + d.comb + d.pol);
+    const arrObras = detMes.map(d => d.exp + d.inv);
 
     let mesesConDatos = 0;
     for (let i = 0; i < 12; i++) {
@@ -1319,7 +1354,7 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const promedioMensual = mesesConDatos > 0 ? totalPlanta / mesesConDatos : totalPlanta;
     setText("coste_planta_promedio_mensual", fmtMoney(promedioMensual));
 
-    // Dibujar Gráfico de Barras Apiladas (Enero a Diciembre)
+    // Dibujar Gráfico de Barras Apiladas (Enero a Diciembre) - Tooltip exclusivo por segmento
     destroyChart("chartCostePlantaMensual");
     const ctxMens = document.getElementById("chartCostePlantaMensual");
     if (ctxMens) {
@@ -1338,7 +1373,7 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: { mode: "index", intersect: false },
+                interaction: { mode: "nearest", intersect: true },
                 plugins: {
                     legend: {
                         position: "top",
@@ -1347,12 +1382,60 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
                     tooltip: {
                         backgroundColor: "#0f172a",
                         titleColor: "#ffffff",
-                        bodyColor: "#ffffff",
+                        bodyColor: "#e2e8f0",
+                        footerColor: "#38bdf8",
+                        borderColor: "#334155",
+                        borderWidth: 1,
+                        padding: 12,
                         callbacks: {
-                            label: (ctx) => ` ${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y || 0)}`,
+                            title: (items) => {
+                                if (!items.length) return "";
+                                return `${items[0].label} — ${items[0].dataset.label}`;
+                            },
+                            label: (ctx) => {
+                                const mIdx = ctx.dataIndex;
+                                const dsIdx = ctx.datasetIndex;
+                                const d = detMes[mIdx];
+
+                                if (dsIdx === 0) {
+                                    return [
+                                        ` M1 - TS1: ${fmtMoney(d.eM1Ts1)}`,
+                                        ` M1 - TS2: ${fmtMoney(d.eM1Ts2)}`,
+                                        ` M1 - TS3: ${fmtMoney(d.eM1Ts3)}`,
+                                        ` M2 - TS1: ${fmtMoney(d.eM2Ts1)}`,
+                                        ` M2 - TS2: ${fmtMoney(d.eM2Ts2)}`,
+                                        ` M2 - TS3: ${fmtMoney(d.eM2Ts3)}`
+                                    ];
+                                }
+                                if (dsIdx === 1) {
+                                    return [
+                                        ` Horas Normales: ${fmtMoney(d.hsNorm)}`,
+                                        ` Horas Extra: ${fmtMoney(d.hsExt)}`,
+                                        ` Horas Licencia: ${fmtMoney(d.hsLic)}`
+                                    ];
+                                }
+                                if (dsIdx === 2) {
+                                    return [
+                                        ` Biosólidos M1: ${fmtMoney(d.bioM1)}`,
+                                        ` Biosólidos M2: ${fmtMoney(d.bioM2)}`,
+                                        ` RSU (Arenas M1 y M2): ${fmtMoney(d.rsu)}`
+                                    ];
+                                }
+                                if (dsIdx === 3) {
+                                    return [
+                                        ` Pañol: ${fmtMoney(d.panol)}`,
+                                        ` Combustible: ${fmtMoney(d.comb)}`,
+                                        ` Insumos (Polímero): ${fmtMoney(d.pol)}`
+                                    ];
+                                }
+                                return [
+                                    ` Explotaciones: ${fmtMoney(d.exp)}`,
+                                    ` Inversiones: ${fmtMoney(d.inv)}`
+                                ];
+                            },
                             footer: (items) => {
-                                const sum = items.reduce((a, b) => a + (b.parsed.y || 0), 0);
-                                return `Total Mes: ${fmtMoney(sum)}`;
+                                if (!items.length) return "";
+                                return `Total ${items[0].dataset.label}: ${fmtMoney(items[0].parsed.y || 0)}`;
                             }
                         }
                     }
