@@ -175,6 +175,47 @@
             </div>
         </div>
 
+        <!-- COSTE TOTAL DE PLANTA - GRÁFICO INTERACTIVO DE DOBLE VISTA -->
+<div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-700/80 pb-4 mb-6">
+        <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-cyan-400"></i>
+                Coste Total de Planta
+            </h3>
+            <p class="text-xs text-slate-400 mt-1" id="subtitulo_coste_planta">
+                Seleccioná Total Acumulado o Promedio Mensual para alternar la vista
+            </p>
+        </div>
+
+        <!-- Dos rectángulos clickeables: Total Acumulado y Promedio Mensual -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="btn_vista_acumulado" onclick="cambiarVistaCostePlanta('acumulado')"
+                class="bg-slate-900 px-5 py-3 rounded-xl border-2 border-cyan-400 text-right transition cursor-pointer shadow-lg">
+                <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold">Total Acumulado</div>
+                <div class="text-2xl font-extrabold text-cyan-400" id="coste_planta_total">$ 0</div>
+            </button>
+
+            <button type="button" id="btn_vista_mensual" onclick="cambiarVistaCostePlanta('mensual')"
+                class="bg-slate-900/70 hover:bg-slate-900 px-5 py-3 rounded-xl border border-slate-600 text-right transition cursor-pointer">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold" id="lbl_vista_mensual">Promedio Mensual</div>
+                <div class="text-2xl font-extrabold text-emerald-400" id="coste_planta_promedio_mensual">$ 0</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- VISTA 1: GRÁFICOS DE TORTA (TOTAL ACUMULADO) -->
+    <div id="vistaCosteAcumulado" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <!-- Gráfico Principal (5 macro-sectores) -->
+        <div class="bg-slate-900/70 rounded-xl p-5 border border-slate-700/70">
+            <div class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 text-center">
+                Distribución General (Seleccioná un sector)
+            </div>
+            <div class="relative h-72">
+                <canvas id="chartCostePlantaPrincipal"></canvas>
+            </div>
+        </div>
+
         <!-- Gráfico Secundario (Desglose al hacer clic) -->
         <div class="bg-slate-900/70 rounded-xl p-5 border border-slate-700/70">
             <div class="flex items-center justify-between mb-3">
@@ -187,6 +228,18 @@
             </div>
             <div class="relative h-72">
                 <canvas id="chartCostePlantaDetalle"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA 2: GRÁFICO DE BARRAS APILADAS POR MES (ENERO A DICIEMBRE) -->
+    <div id="vistaCosteMensual" class="hidden">
+        <div class="bg-slate-900/70 rounded-xl p-5 border border-slate-700/70">
+            <div class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 text-center">
+                Evolución Mensual por Rubro (Enero a Diciembre)
+            </div>
+            <div class="relative h-80">
+                <canvas id="chartCostePlantaMensual"></canvas>
             </div>
         </div>
     </div>
