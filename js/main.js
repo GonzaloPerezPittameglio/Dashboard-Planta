@@ -1114,8 +1114,7 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
 
     const totBioM1 = sumCol(rowsPrincipal, "biosolidos_ton_m1");
     const totBioM2 = sumCol(rowsPrincipal, "biosolidos_ton_m2");
-    const totRsuM1 = sumCol(rowsPrincipal, "cant_rsu_m1");
-    const totRsuM2 = sumCol(rowsPrincipal, "cant_rsu_m2");
+    const totRsuUnificado = sumCol(rowsPrincipal, "cant_rsu") || (sumCol(rowsPrincipal, "cant_rsu_m1") + sumCol(rowsPrincipal, "cant_rsu_m2"));
 
     destroyChart("chartTotalizadoBiosolidosYRSU");
     const ctxTotBioRsu = document.getElementById("chartTotalizadoBiosolidosYRSU");
@@ -1123,11 +1122,11 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
         charts["chartTotalizadoBiosolidosYRSU"] = new Chart(ctxTotBioRsu, {
             type: "bar",
             data: {
-                labels: ["Biosólidos M1", "Biosólidos M2", "RSU M1", "RSU M2"],
+                labels: ["Biosólidos M1", "Biosólidos M2", "RSU (M1 y M2)"],
                 datasets: [{
                     label: "Totalizado",
-                    data: [totBioM1, totBioM2, totRsuM1, totRsuM2],
-                    backgroundColor: ["#f59e0b", "#d97706", "#22d3ee", "#0284c7"],
+                    data: [totBioM1, totBioM2, totRsuUnificado],
+                    backgroundColor: ["#f59e0b", "#d97706", "#22d3ee"],
                     borderRadius: 6
                 }]
             },
