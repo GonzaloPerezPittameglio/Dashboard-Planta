@@ -236,19 +236,32 @@ function renderDoughnut(canvasId, labels, data, colors) {
     });
 }
 
-function renderHorizontalBar(canvasId, labels, data, color) {
+function renderHorizontalBar(canvasId, labels, data, color, minRows = 0) {
     destroyChart(canvasId);
     const ctx = document.getElementById(canvasId);
     if (!ctx) return;
+
+    const pares = labels.map((lbl, i) => ({ lbl, val: data[i] })).sort((a, b) => b.val - a.val);
+    const sortedLabels = pares.map(p => p.lbl);
+    const sortedData = pares.map(p => p.val);
+
+    const filasEfectivas = Math.max(sortedLabels.length, minRows, 8);
+    const alturaPx = Math.max(340, filasEfectivas * 28 + 60);
+    if (ctx.parentElement) {
+        ctx.parentElement.style.height = `${alturaPx}px`;
+    }
+
     charts[canvasId] = new Chart(ctx, {
         type: "bar",
         data: {
-            labels,
+            labels: sortedLabels,
             datasets: [{
                 label: "Intervenciones",
-                data,
+                data: sortedData,
                 backgroundColor: color,
-                borderRadius: 4
+                borderRadius: 4,
+                barThickness: 16,
+                maxBarThickness: 18
             }]
         },
         options: {
@@ -257,8 +270,19 @@ function renderHorizontalBar(canvasId, labels, data, color) {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { beginAtZero: true, ticks: { precision: 0, color: "#94a3b8" }, grid: { color: "#1e293b" } },
-                y: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
+                x: {
+                    beginAtZero: true,
+                    ticks: { precision: 0, color: "#94a3b8" },
+                    grid: { color: "#1e293b" }
+                },
+                y: {
+                    ticks: {
+                        color: "#e2e8f0",
+                        font: { size: 11 },
+                        autoSkip: false
+                    },
+                    grid: { display: false }
+                }
             }
         }
     });
@@ -849,8 +873,9 @@ function renderMantenimiento(rows) {
         });
     });
 
-    renderHorizontalBar("chartUbicacionesM1", Object.keys(ubicM1), Object.values(ubicM1), "#22d3ee");
-    renderHorizontalBar("chartUbicacionesM2", Object.keys(ubicM2), Object.values(ubicM2), "#34d399");
+    const maxUbicaciones = Math.max(Object.keys(ubicM1).length, Object.keys(ubicM2).length);
+    renderHorizontalBar("chartUbicacionesM1", Object.keys(ubicM1), Object.values(ubicM1), "#22d3ee", maxUbicaciones);
+    renderHorizontalBar("chartUbicacionesM2", Object.keys(ubicM2), Object.values(ubicM2), "#34d399", maxUbicaciones);
 
     const top10 = Object.entries(equiposMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const tbody = document.getElementById("tabla_equipos_body");
