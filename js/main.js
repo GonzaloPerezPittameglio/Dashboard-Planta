@@ -439,7 +439,7 @@ function renderResumen(rows) {
     const mLabels = Object.keys(mensual);
     renderSimpleBar("chartMensualEnergia", mLabels, mLabels.map(k => mensual[k].energia), "Energía (kWh)", "#facc15");
     renderSimpleBar("chartMensualBiosolidos", mLabels, mLabels.map(k => mensual[k].biosolidos), "Biosólidos (Ton)", "#d97706");
-    renderSimpleBar("chartMensualArenas", mLabels, mLabels.map(k => mensual[k].arenas), "Arenas (Ton)", "#fb923c");
+    renderSimpleBar("chartMensualArenas", mLabels, mLabels.map(k => mensual[k].arenas), "RSU (Ton)", "#fb923c");
     renderSimpleBar("chartMensualPolimero", mLabels, mLabels.map(k => mensual[k].polimero), "Polímero (Kg)", "#818cf8");
 
     destroyChart("chartEnergiaSectores");
@@ -806,21 +806,41 @@ function renderMantenimiento(rows) {
     );
 
     const ubicM1 = {}, ubicM2 = {}, equiposMap = {};
-    rows.forEach(r => {
-        const str = String(col(r, "equipos_intervenidos") || "").trim();
-        if (!str) return;
-        str.split(",").map(s => s.trim()).filter(Boolean).forEach(item => {
-            let eq = item, sec = "General";
-            const idx = item.indexOf("(");
-            if (idx !== -1) {
-                eq = item.substring(0, idx).trim();
-                sec = item.substring(idx + 1).replace(/\)+$/, "").trim();
-            }
-            const k = `${eq}|||${sec}`;
-            equiposMap[k] = (equiposMap[k] || 0) + 1;
 
-            if (/m2|020/i.test(sec)) ubicM2[sec] = (ubicM2[sec] || 0) + 1;
-            else ubicM1[sec] = (ubicM1[sec] || 0) + 1;
+    rows.forEach(r => {
+        // 1. Ubicación intervenida: va 100% aparte (Báscula, Pretratamiento M1, SET1, etc.)
+        const ubiStr = String(col(r, "ubicacion_intervenida") || col(r, "sectores_intervenidos") || "").trim();
+        if (ubiStr) {
+            ubiStr.split(",").map(s => s.trim()).filter(Boolean).forEach(u => {
+                const limpia = u.replace(/[()]/g, "").trim();
+                if (!limpia) return;
+                if (/m2|020|deshidratacion m2|reactor [1-4]|clarificador [1-4]/i.test(limpia)) {
+                    ubicM2[limpia] = (ubicM2[limpia] || 0) + 1;
+                } else {
+                    ubicM1[limpia] = (ubicM1[limpia] || 0) + 1;
+                }
+            });
+        }
+
+        // 2. Equipos intervenidos: cada ítem puede traer "Equipo Marca Modelo (Ubicación del equipo)"
+        // Su ubicación entre paréntesis es solo descriptiva del equipo y NO afecta a ubicacion_intervenida
+        const eqStr = String(col(r, "equipos_intervenidos") || "").trim();
+        if (!eqStr) return;
+
+        eqStr.split(",").map(s => s.trim()).filter(Boolean).forEach(item => {
+            let eqNombre = item;
+            let ubiDelEquipo = "Sin ubicación esp.";
+
+            const idxAbre = item.indexOf("(");
+            if (idxAbre !== -1) {
+                eqNombre = item.substring(0, idxAbre).trim();
+                ubiDelEquipo = item.substring(idxAbre + 1).replace(/\)+$/, "").trim() || "Sin ubicación esp.";
+            }
+
+            if (!eqNombre) return;
+
+            const k = `${eqNombre}|||${ubiDelEquipo}`;
+            equiposMap[k] = (equiposMap[k] || 0) + 1;
         });
     });
 
@@ -1223,7 +1243,6 @@ function cambiarVistaCostePlanta(vista) {
 // GRÁFICO INTERACTIVO DE DOBLE NIVEL: COSTE TOTAL DE PLANTA (5 SECTORES)
 // ============================================================================
 function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) {
-    // 1. ENERGÍA ($): TS1, TS2 y TS3 del M1 y M2
     const eM1Ts1 = sumCol(rowsPrincipal, "costo_energia_m1_ts1");
     const eM1Ts2 = sumCol(rowsPrincipal, "costo_energia_m1_ts2");
     const eM1Ts3 = sumCol(rowsPrincipal, "costo_energia_m1_ts3");
@@ -1232,13 +1251,11 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const eM2Ts3 = sumCol(rowsPrincipal, "costo_energia_m2_ts3");
     const totEnergia = eM1Ts1 + eM1Ts2 + eM1Ts3 + eM2Ts1 + eM2Ts2 + eM2Ts3;
 
-    // 2. RECURSOS HUMANOS ($): Horas Normales, Extra y Licencia
     const hsNorm = sumCol(rowsPrincipal, "plata_hs_normales") || sumCol(rowsRrhh, "plata_hs_normales");
     const hsExt = sumCol(rowsPrincipal, "plata_hs_extra") || sumCol(rowsRrhh, "plata_hs_extra");
     const hsLic = sumCol(rowsPrincipal, "plata_hs_licencia") || sumCol(rowsRrhh, "plata_hs_licencia");
     const totRrhh = hsNorm + hsExt + hsLic;
 
-    // 3. SUBPRODUCTOS ($): Biosólidos M1 y M2 por separado + RSU (Arenas M1 y M2 juntos)
     const cBioTot = sumCol(rowsPrincipal, "costo_biosolidos");
     const cBioM1Directo = sumCol(rowsPrincipal, "costo_biosolidos_m1");
     const cBioM2Directo = sumCol(rowsPrincipal, "costo_biosolidos_m2");
@@ -1257,22 +1274,18 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const cRsuArenas = sumCol(rowsPrincipal, "costo_rsu");
     const totSubproductos = cBioM1 + cBioM2 + cRsuArenas;
 
-    // 4. COSTES GENERALES ($): Pañol, Combustible e Insumos (Polímero)
     const cPanol = sumCol(rowsPrincipal, "panol_plata_consumida");
     const cCombustible = sumCol(rowsCombustible, "plata");
     const cPolimero = sumCol(rowsPrincipal, "costo_polimero") || sumCol(rowsPrincipal, "costo_insumos");
     const totCostesGenerales = cPanol + cCombustible + cPolimero;
 
-    // 5. OBRAS ($): Explotaciones e Inversiones
     const cExplotaciones = sumCol(rowsPrincipal, "exp_reparaciones");
     const cInversiones = sumCol(rowsPrincipal, "inv_obras") + sumCol(rowsPrincipal, "inv_equipamiento");
     const totObras = cExplotaciones + cInversiones;
 
-    // Total General de Planta
     const totalPlanta = totEnergia + totRrhh + totSubproductos + totCostesGenerales + totObras;
     setText("coste_planta_total", fmtMoney(totalPlanta));
 
-    // Cálculo mensual detallado (Enero a Diciembre) para barras apiladas y tooltip individual por color
     const mesesNombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
     const detMes = Array.from({ length: 12 }, () => ({
         eM1Ts1: 0, eM1Ts2: 0, eM1Ts3: 0, eM2Ts1: 0, eM2Ts2: 0, eM2Ts3: 0,
@@ -1353,7 +1366,6 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const promedioMensual = mesesConDatos > 0 ? totalPlanta / mesesConDatos : totalPlanta;
     setText("coste_planta_promedio_mensual", fmtMoney(promedioMensual));
 
-    // Dibujar Gráfico de Barras Apiladas (Enero a Diciembre) - Tooltip exclusivo por segmento
     destroyChart("chartCostePlantaMensual");
     const ctxMens = document.getElementById("chartCostePlantaMensual");
     if (ctxMens) {
@@ -1460,7 +1472,6 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         });
     }
 
-    // Configuración de los 5 sub-gráficos
     const subgraficos = [
         {
             titulo: "Desglose: Energía (M1 y M2)",
@@ -1544,7 +1555,6 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         });
     }
 
-    // Dibujar Gráfico Principal (5 sectores)
     destroyChart("chartCostePlantaPrincipal");
     const ctxPrin = document.getElementById("chartCostePlantaPrincipal");
     if (ctxPrin) {
@@ -1596,6 +1606,5 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         });
     }
 
-    // Inicia mostrando Energía a la derecha
     dibujarSubgrafico(0);
 }
