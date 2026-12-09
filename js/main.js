@@ -807,42 +807,42 @@ function renderMantenimiento(rows) {
 
     const ubicM1 = {}, ubicM2 = {}, equiposMap = {};
 
-    rows.forEach(r => {
-        // 1. Ubicación intervenida: va 100% aparte (Báscula, Pretratamiento M1, SET1, etc.)
-        const ubiStr = String(col(r, "ubicacion_intervenida") || col(r, "sectores_intervenidos") || "").trim();
-        if (ubiStr) {
-            ubiStr.split(",").map(s => s.trim()).filter(Boolean).forEach(u => {
-                const limpia = u.replace(/[()]/g, "").trim();
-                if (!limpia) return;
-                if (/m2|020|deshidratacion m2|reactor [1-4]|clarificador [1-4]/i.test(limpia)) {
-                    ubicM2[limpia] = (ubicM2[limpia] || 0) + 1;
-                } else {
-                    ubicM1[limpia] = (ubicM1[limpia] || 0) + 1;
-                }
-            });
+rows.forEach(r => {
+    // 1. Ubicación intervenida: va 100% aparte (Báscula, Pretratamiento M1, SET1, etc.)
+    const ubiStr = String(col(r, "ubicacion_intervenida") || col(r, "sectores_intervenidos") || "").trim();
+    if (ubiStr) {
+        ubiStr.split(",").map(s => s.trim()).filter(Boolean).forEach(u => {
+            const limpia = u.replace(/[()]/g, "").trim();
+            if (!limpia) return;
+            if (/m2|020|deshidratacion m2|reactor [1-4]|clarificador [1-4]/i.test(limpia)) {
+                ubicM2[limpia] = (ubicM2[limpia] || 0) + 1;
+            } else {
+                ubicM1[limpia] = (ubicM1[limpia] || 0) + 1;
+            }
+        });
+    }
+
+    // 2. Equipos intervenidos: cada ítem puede traer "Equipo Marca Modelo (Ubicación del equipo)"
+    // Su ubicación entre paréntesis es solo descriptiva del equipo y NO afecta a ubicacion_intervenida
+    const eqStr = String(col(r, "equipos_intervenidos") || "").trim();
+    if (!eqStr) return;
+
+    eqStr.split(",").map(s => s.trim()).filter(Boolean).forEach(item => {
+        let eqNombre = item;
+        let ubiDelEquipo = "Sin ubicación esp.";
+
+        const idxAbre = item.indexOf("(");
+        if (idxAbre !== -1) {
+            eqNombre = item.substring(0, idxAbre).trim();
+            ubiDelEquipo = item.substring(idxAbre + 1).replace(/\)+$/, "").trim() || "Sin ubicación esp.";
         }
 
-        // 2. Equipos intervenidos: cada ítem puede traer "Equipo Marca Modelo (Ubicación del equipo)"
-        // Su ubicación entre paréntesis es solo descriptiva del equipo y NO afecta a ubicacion_intervenida
-        const eqStr = String(col(r, "equipos_intervenidos") || "").trim();
-        if (!eqStr) return;
+        if (!eqNombre) return;
 
-        eqStr.split(",").map(s => s.trim()).filter(Boolean).forEach(item => {
-            let eqNombre = item;
-            let ubiDelEquipo = "Sin ubicación esp.";
-
-            const idxAbre = item.indexOf("(");
-            if (idxAbre !== -1) {
-                eqNombre = item.substring(0, idxAbre).trim();
-                ubiDelEquipo = item.substring(idxAbre + 1).replace(/\)+$/, "").trim() || "Sin ubicación esp.";
-            }
-
-            if (!eqNombre) return;
-
-            const k = `${eqNombre}|||${ubiDelEquipo}`;
-            equiposMap[k] = (equiposMap[k] || 0) + 1;
-        });
+        const k = `${eqNombre}|||${ubiDelEquipo}`;
+        equiposMap[k] = (equiposMap[k] || 0) + 1;
     });
+});
 
     renderHorizontalBar("chartUbicacionesM1", Object.keys(ubicM1), Object.values(ubicM1), "#22d3ee");
     renderHorizontalBar("chartUbicacionesM2", Object.keys(ubicM2), Object.values(ubicM2), "#34d399");
