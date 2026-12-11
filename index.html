@@ -655,8 +655,22 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl">
-                    <h3 class="text-sm font-bold text-white mb-4 uppercase tracking-wider">Criticidad de Correctivos</h3>
+                <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Criticidad</h3>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn_crit_corr" onclick="cambiarVistaCriticidad('correctivos')"
+                                class="bg-slate-900 px-3 py-1.5 rounded-xl border-2 border-red-400 text-right transition cursor-pointer shadow-lg">
+                                <div class="text-[10px] uppercase tracking-wider text-red-300 font-semibold">Correctivos</div>
+                                <div id="crit_tot_corr" class="text-base font-extrabold text-white">0</div>
+                            </button>
+                            <button type="button" id="btn_crit_prev" onclick="cambiarVistaCriticidad('preventivos')"
+                                class="bg-slate-900/70 hover:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-600 text-right transition cursor-pointer">
+                                <div id="lbl_crit_prev" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Preventivos</div>
+                                <div id="crit_tot_prev" class="text-base font-extrabold text-white">0</div>
+                            </button>
+                        </div>
+                    </div>
                     <div class="h-72 relative">
                         <canvas id="chartCriticidad"></canvas>
                     </div>
