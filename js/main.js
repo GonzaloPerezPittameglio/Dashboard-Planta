@@ -822,12 +822,19 @@ function renderMantenimiento(rows) {
     }
 
     renderDoughnut("chartMantTortas", ["Preventivos", "Correctivos", "Actividades"], [prev, corr, act], ["#10b981", "#ef4444", "#06b6d4"]);
-    renderDoughnut(
-        "chartCriticidad",
-        ["Alto", "Medio", "Bajo"],
-        [sumCol(rows, "corr_alto"), sumCol(rows, "corr_medio"), sumCol(rows, "corr_bajo")],
-        ["#ef4444", "#f59e0b", "#38bdf8"]
-    );
+
+    // Criticidad interactiva: Correctivos vs Preventivos
+    const critCorr = [sumCol(rows, "corr_alto"), sumCol(rows, "corr_medio"), sumCol(rows, "corr_bajo")];
+    const critPrev = [sumCol(rows, "prev_alto"), sumCol(rows, "prev_medio"), sumCol(rows, "prev_bajo")];
+
+    window._datosCriticidad = {
+        correctivos: critCorr,
+        preventivos: critPrev
+    };
+
+    setText("crit_tot_corr", fmtInt(critCorr[0] + critCorr[1] + critCorr[2]));
+    setText("crit_tot_prev", fmtInt(critPrev[0] + critPrev[1] + critPrev[2]));
+    cambiarVistaCriticidad("correctivos");
 
     const ubicM1 = {}, ubicM2 = {}, equiposMap = {};
 
@@ -896,6 +903,30 @@ function renderMantenimiento(rows) {
             }).join("");
         }
     }
+}
+
+function cambiarVistaCriticidad(tipo) {
+    const btnCorr = document.getElementById("btn_crit_corr");
+    const btnPrev = document.getElementById("btn_crit_prev");
+    const lblPrev = document.getElementById("lbl_crit_prev");
+    const datos = (window._datosCriticidad && window._datosCriticidad[tipo]) || [0, 0, 0];
+
+    if (tipo === "preventivos") {
+        if (btnPrev) btnPrev.className = "bg-slate-900 px-3 py-1.5 rounded-xl border-2 border-emerald-400 text-right transition cursor-pointer shadow-lg";
+        if (lblPrev) lblPrev.className = "text-[10px] uppercase tracking-wider text-emerald-300 font-semibold";
+        if (btnCorr) btnCorr.className = "bg-slate-900/70 hover:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-600 text-right transition cursor-pointer";
+    } else {
+        if (btnCorr) btnCorr.className = "bg-slate-900 px-3 py-1.5 rounded-xl border-2 border-red-400 text-right transition cursor-pointer shadow-lg";
+        if (btnPrev) btnPrev.className = "bg-slate-900/70 hover:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-600 text-right transition cursor-pointer";
+        if (lblPrev) lblPrev.className = "text-[10px] uppercase tracking-wider text-slate-400 font-semibold";
+    }
+
+    renderDoughnut(
+        "chartCriticidad",
+        ["Alto", "Medio", "Bajo"],
+        datos,
+        ["#ef4444", "#f59e0b", "#38bdf8"]
+    );
 }
 
 // ============================================================================
