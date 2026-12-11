@@ -536,14 +536,48 @@ function renderResumen(rows) {
 function renderProceso(rows) {
     const calcRem = (ent, sal) => (ent > 0 ? Math.max(0, ((ent - sal) / ent) * 100) : 0);
 
-    setText("proc_rem_dbo_m1", fmtDec(calcRem(avgCol(rows, "dbo_ent_m1"), avgCol(rows, "dbo_sal_m1")), 1));
-    setText("proc_rem_dqo_m1", fmtDec(calcRem(avgCol(rows, "dqo_ent_m1"), avgCol(rows, "dqo_sal_m1")), 1));
-    setText("proc_rem_mes_m1", fmtDec(calcRem(avgCol(rows, "mes_ent_m1"), avgCol(rows, "mes_sal_m1")), 1));
+    // M1: Ent (mg/L), Sal (mg/L) y % acumulado de todo el mes
+    const m1DboEntAvg = avgCol(rows, "dbo_ent_m1");
+    const m1DboSalAvg = avgCol(rows, "dbo_sal_m1");
+    const m1DqoEntAvg = avgCol(rows, "dqo_ent_m1");
+    const m1DqoSalAvg = avgCol(rows, "dqo_sal_m1");
+    const m1MesEntAvg = avgCol(rows, "mes_ent_m1");
+    const m1MesSalAvg = avgCol(rows, "mes_sal_m1");
+
+    setText("proc_dbo_ent_m1", fmtInt(m1DboEntAvg));
+    setText("proc_dbo_sal_m1", fmtInt(m1DboSalAvg));
+    setText("proc_rem_dbo_m1", fmtDec(calcRem(sumCol(rows, "dbo_ent_m1"), sumCol(rows, "dbo_sal_m1")), 1));
+
+    setText("proc_dqo_ent_m1", fmtInt(m1DqoEntAvg));
+    setText("proc_dqo_sal_m1", fmtInt(m1DqoSalAvg));
+    setText("proc_rem_dqo_m1", fmtDec(calcRem(sumCol(rows, "dqo_ent_m1"), sumCol(rows, "dqo_sal_m1")), 1));
+
+    setText("proc_mes_ent_m1", fmtInt(m1MesEntAvg));
+    setText("proc_mes_sal_m1", fmtInt(m1MesSalAvg));
+    setText("proc_rem_mes_m1", fmtDec(calcRem(sumCol(rows, "mes_ent_m1"), sumCol(rows, "mes_sal_m1")), 1));
+
     setText("proc_norma_m1", fmtInt(sumCol(rows, "fuera_norma_m1")));
 
-    setText("proc_rem_dbo_m2", fmtDec(calcRem(avgCol(rows, "dbo_ent_m2"), avgCol(rows, "dbo_sal_m2")), 1));
-    setText("proc_rem_dqo_m2", fmtDec(calcRem(avgCol(rows, "dqo_ent_m2"), avgCol(rows, "dqo_sal_m2")), 1));
-    setText("proc_rem_mes_m2", fmtDec(calcRem(avgCol(rows, "mes_ent_m2"), avgCol(rows, "mes_sal_m2")), 1));
+    // M2: Ent (mg/L), Sal (mg/L) y % acumulado de todo el mes
+    const m2DboEntAvg = avgCol(rows, "dbo_ent_m2");
+    const m2DboSalAvg = avgCol(rows, "dbo_sal_m2");
+    const m2DqoEntAvg = avgCol(rows, "dqo_ent_m2");
+    const m2DqoSalAvg = avgCol(rows, "dqo_sal_m2");
+    const m2MesEntAvg = avgCol(rows, "mes_ent_m2");
+    const m2MesSalAvg = avgCol(rows, "mes_sal_m2");
+
+    setText("proc_dbo_ent_m2", fmtInt(m2DboEntAvg));
+    setText("proc_dbo_sal_m2", fmtInt(m2DboSalAvg));
+    setText("proc_rem_dbo_m2", fmtDec(calcRem(sumCol(rows, "dbo_ent_m2"), sumCol(rows, "dbo_sal_m2")), 1));
+
+    setText("proc_dqo_ent_m2", fmtInt(m2DqoEntAvg));
+    setText("proc_dqo_sal_m2", fmtInt(m2DqoSalAvg));
+    setText("proc_rem_dqo_m2", fmtDec(calcRem(sumCol(rows, "dqo_ent_m2"), sumCol(rows, "dqo_sal_m2")), 1));
+
+    setText("proc_mes_ent_m2", fmtInt(m2MesEntAvg));
+    setText("proc_mes_sal_m2", fmtInt(m2MesSalAvg));
+    setText("proc_rem_mes_m2", fmtDec(calcRem(sumCol(rows, "mes_ent_m2"), sumCol(rows, "mes_sal_m2")), 1));
+
     setText("proc_norma_m2", fmtInt(sumCol(rows, "fuera_norma_m2")));
 
     const volM1 = sumCol(rows, "biosolidos_m1") || sumCol(rows, "bio_vol_m1");
