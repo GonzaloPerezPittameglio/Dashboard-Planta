@@ -398,8 +398,8 @@ function renderResumen(rows) {
 
     const eTotal = sumCol(rows, "energia_total") || (eM1 + eM2);
 
-    const volM1 = rows.reduce((a, r) => a + (num(col(r, "caudal_trat_m1")) * 86400), 0);
-    const volM2 = rows.reduce((a, r) => a + (num(col(r, "caudal_trat_m2")) * 86400), 0);
+   const volM1 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m1")), 0);
+    const volM2 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m2")), 0);
 
     setText("m1_dbo_ent", fmtInt(m1DboEnt));
     setText("m1_dbo_sal", fmtInt(m1DboSal));
