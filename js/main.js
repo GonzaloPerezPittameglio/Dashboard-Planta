@@ -572,7 +572,7 @@ function renderProceso(rows) {
 
     setText("proc_dqo_ent_m2", fmtInt(m2DqoEntAvg));
     setText("proc_dqo_sal_m2", fmtInt(m2DqoSalAvg));
-    setText("proc_rem_dqo_m2", fmtDec(calcRem(sumCol(rows, "dqo_ent_m2"), sumCol(rows, "dqo_sal_m2")), 1));
+    setText("proc_rem_dqo_m2", fmtDec(calcRem(sumCol(rows, "dqo_ent_m2"), sumCol(rows, "dbo_sal_m2")), 1));
 
     setText("proc_mes_ent_m2", fmtInt(m2MesEntAvg));
     setText("proc_mes_sal_m2", fmtInt(m2MesSalAvg));
