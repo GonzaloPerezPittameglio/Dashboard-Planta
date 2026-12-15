@@ -628,9 +628,13 @@ function renderProceso(rows) {
         }
     });
 
-    const restantes = Math.max(0, 37 - desvios.length);
+    const restantes = 37 - desvios.length;
     setText("dias_restantes_norma", restantes);
-
+    const elRestantes = document.getElementById("dias_restantes_norma");
+    if (elRestantes) {
+        elRestantes.classList.toggle("text-red-400", restantes < 0);
+        elRestantes.classList.toggle("text-white", restantes >= 0);
+    }
     const contFechas = document.getElementById("fechas_fuera_norma");
     if (contFechas) {
         if (!desvios.length) {
