@@ -74,6 +74,8 @@ function num(val) {
         }
     } else if (s.includes(",")) {
         s = s.replace(",", ".");
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, "");
     }
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
@@ -382,9 +384,9 @@ function renderResumen(rows) {
     const m2MesEnt = avgCol(rows, "mes_ent_m2"), m2MesSal = avgCol(rows, "mes_sal_m2");
 
     const qDisM1 = lastNonZero(rows, "caudal_dis_m1") || 0.3;
-    const qTratM1 = avgCol(rows, "caudal_trat_m1");
+    const qTratM1 = avgCol(rows, "caudal_trat_m1") / 86400;
     const qDisM2 = lastNonZero(rows, "caudal_dis_m2") || 0.9;
-    const qTratM2 = avgCol(rows, "caudal_trat_m2");
+    const qTratM2 = avgCol(rows, "caudal_trat_m2") / 86400;
 
     const eM1Ts1 = sumCol(rows, "energia_m1_ts1");
     const eM1Ts2 = sumCol(rows, "energia_m1_ts2");
@@ -398,7 +400,7 @@ function renderResumen(rows) {
 
     const eTotal = sumCol(rows, "energia_total") || (eM1 + eM2);
 
-   const volM1 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m1")), 0);
+    const volM1 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m1")), 0);
     const volM2 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m2")), 0);
 
     setText("m1_dbo_ent", fmtInt(m1DboEnt));
@@ -605,8 +607,8 @@ function renderProceso(rows) {
             data: {
                 labels: fLabels,
                 datasets: [
-                    { label: "Caudal M1 (m³/s)", data: rowsF.map(r => num(col(r, "caudal_trat_m1"))), borderColor: "#22d3ee", tension: 0.3 },
-                    { label: "Caudal M2 (m³/s)", data: rowsF.map(r => num(col(r, "caudal_trat_m2"))), borderColor: "#34d399", tension: 0.3 }
+                    { label: "Caudal M1 (m³/s)", data: rowsF.map(r => num(col(r, "caudal_trat_m1")) / 86400), borderColor: "#22d3ee", tension: 0.3 },
+                    { label: "Caudal M2 (m³/s)", data: rowsF.map(r => num(col(r, "caudal_trat_m2")) / 86400), borderColor: "#34d399", tension: 0.3 }
                 ]
             },
             options: baseOptions()
