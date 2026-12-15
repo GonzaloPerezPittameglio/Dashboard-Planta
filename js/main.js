@@ -478,12 +478,12 @@ function renderResumen(rows) {
             type: "doughnut",
             data: {
                 labels: [
-                    "M1 - TS1 - Mantenimiento, Deshidratación",
-                    "M1 - TS2 -",
-                    "M1 - TS3 -",
+                    "M1 - TS1 - Módulo 1",
+                    "M1 - TS2 - Módulo 1",
+                    "M1 - TS3 - Módulo 1",
                     "M2 - TS1 - Pretratamiento",
-                    "M2 - TS2 - Recirculación de Lodos",
-                    "M2 - TS3 -"
+                    "M2 - TS2 - Tratamiento Biológico",
+                    "M2 - TS3 - Tratamiento de Barros"
                 ],
                 datasets: [{
                     data: valoresSets,
