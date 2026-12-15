@@ -388,15 +388,17 @@ function renderResumen(rows) {
     const qDisM2 = lastNonZero(rows, "caudal_dis_m2") || 0.9;
     const qTratM2 = avgCol(rows, "caudal_trat_m2") / 86400;
 
+    // Módulo 1: TS1, TS2, TS3
     const eM1Ts1 = sumCol(rows, "energia_m1_ts1");
     const eM1Ts2 = sumCol(rows, "energia_m1_ts2");
     const eM1Ts3 = sumCol(rows, "energia_m1_ts3");
     const eM1 = eM1Ts1 + eM1Ts2 + eM1Ts3;
 
-    const eM2Ts1 = sumCol(rows, "energia_m2_ts1");
-    const eM2Ts2 = sumCol(rows, "energia_m2_ts2");
-    const eM2Ts3 = sumCol(rows, "energia_m2_ts3");
-    const eM2 = eM2Ts1 + eM2Ts2 + eM2Ts3;
+    // Módulo 2: SET1, SET2, SET3
+    const eM2Set1 = sumCol(rows, "energia_m2_set1");
+    const eM2Set2 = sumCol(rows, "energia_m2_set2");
+    const eM2Set3 = sumCol(rows, "energia_m2_set3");
+    const eM2 = eM2Set1 + eM2Set2 + eM2Set3;
 
     const eTotal = sumCol(rows, "energia_total") || (eM1 + eM2);
 
@@ -471,7 +473,7 @@ function renderResumen(rows) {
     destroyChart("chartEnergiaSectores");
     const ctxES = document.getElementById("chartEnergiaSectores");
     if (ctxES) {
-        const valoresSets = [eM1Ts1, eM1Ts2, eM1Ts3, eM2Ts1, eM2Ts2, eM2Ts3];
+        const valoresSets = [eM1Ts1, eM1Ts2, eM1Ts3, eM2Set1, eM2Set2, eM2Set3];
         const totalSets = valoresSets.reduce((a, b) => a + b, 0);
 
         charts["chartEnergiaSectores"] = new Chart(ctxES, {
@@ -481,9 +483,9 @@ function renderResumen(rows) {
                     "M1 - TS1 - Módulo 1",
                     "M1 - TS2 - Módulo 1",
                     "M1 - TS3 - Módulo 1",
-                    "M2 - TS1 - Pretratamiento",
-                    "M2 - TS2 - Tratamiento Biológico",
-                    "M2 - TS3 - Tratamiento de Barros"
+                    "M2 - SET1 - Pretratamiento",
+                    "M2 - SET2 - Recirculación de Lodos",
+                    "M2 - SET3 -"
                 ],
                 datasets: [{
                     data: valoresSets,
@@ -635,6 +637,7 @@ function renderProceso(rows) {
         elRestantes.classList.toggle("text-red-400", restantes < 0);
         elRestantes.classList.toggle("text-white", restantes >= 0);
     }
+
     const contFechas = document.getElementById("fechas_fuera_norma");
     if (contFechas) {
         if (!desvios.length) {
@@ -879,7 +882,6 @@ function renderMantenimiento(rows) {
     const ubicM1 = {}, ubicM2 = {}, equiposMap = {};
 
     rows.forEach(r => {
-        // 1. Ubicación intervenida: detecta M1 o M2 y quita M1 / M2 (con o sin paréntesis) del gráfico
         const ubiStr = String(col(r, "ubicacion_intervenida") || col(r, "sectores_intervenidos") || "").trim();
         if (ubiStr) {
             ubiStr.split(",").map(s => s.trim()).filter(Boolean).forEach(u => {
@@ -899,7 +901,6 @@ function renderMantenimiento(rows) {
             });
         }
 
-        // 2. Equipos intervenidos: va aparte, solo para la tabla de Equipos más intervenidos
         const eqStr = String(col(r, "equipos_intervenidos") || "").trim();
         if (!eqStr) return;
 
@@ -1159,13 +1160,14 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
     setText("gest_plata_rrhh_licencia", fmtMoney(pLic));
     setText("gest_plata_rrhh_total", fmtMoney(pNorm + pExt + pLic));
 
+    // Costo Energía: M1 (TS1, TS2, TS3) y M2 (SET1, SET2, SET3)
     const cM1Ts1 = sumCol(rowsPrincipal, "costo_energia_m1_ts1");
     const cM1Ts2 = sumCol(rowsPrincipal, "costo_energia_m1_ts2");
     const cM1Ts3 = sumCol(rowsPrincipal, "costo_energia_m1_ts3");
-    const cM2Ts1 = sumCol(rowsPrincipal, "costo_energia_m2_ts1");
-    const cM2Ts2 = sumCol(rowsPrincipal, "costo_energia_m2_ts2");
-    const cM2Ts3 = sumCol(rowsPrincipal, "costo_energia_m2_ts3");
-    const costoEnergiaTot = sumCol(rowsPrincipal, "costo_energia_total") || (cM1Ts1 + cM1Ts2 + cM1Ts3 + cM2Ts1 + cM2Ts2 + cM2Ts3);
+    const cM2Set1 = sumCol(rowsPrincipal, "costo_energia_m2_set1");
+    const cM2Set2 = sumCol(rowsPrincipal, "costo_energia_m2_set2");
+    const cM2Set3 = sumCol(rowsPrincipal, "costo_energia_m2_set3");
+    const costoEnergiaTot = sumCol(rowsPrincipal, "costo_energia_total") || (cM1Ts1 + cM1Ts2 + cM1Ts3 + cM2Set1 + cM2Set2 + cM2Set3);
     setText("gest_plata_energia_total", fmtMoney(costoEnergiaTot));
 
     destroyChart("chartCostoEnergiaSectores");
@@ -1174,10 +1176,10 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
         charts["chartCostoEnergiaSectores"] = new Chart(ctxCE, {
             type: "bar",
             data: {
-                labels: ["M1 - TS1", "M1 - TS2", "M1 - TS3", "M2 - TS1", "M2 - TS2", "M2 - TS3"],
+                labels: ["M1 - TS1", "M1 - TS2", "M1 - TS3", "M2 - SET1", "M2 - SET2", "M2 - SET3"],
                 datasets: [{
                     label: "Coste ($)",
-                    data: [cM1Ts1, cM1Ts2, cM1Ts3, cM2Ts1, cM2Ts2, cM2Ts3],
+                    data: [cM1Ts1, cM1Ts2, cM1Ts3, cM2Set1, cM2Set2, cM2Set3],
                     backgroundColor: "#facc15",
                     borderRadius: 6
                 }]
@@ -1347,10 +1349,10 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
     const eM1Ts1 = sumCol(rowsPrincipal, "costo_energia_m1_ts1");
     const eM1Ts2 = sumCol(rowsPrincipal, "costo_energia_m1_ts2");
     const eM1Ts3 = sumCol(rowsPrincipal, "costo_energia_m1_ts3");
-    const eM2Ts1 = sumCol(rowsPrincipal, "costo_energia_m2_ts1");
-    const eM2Ts2 = sumCol(rowsPrincipal, "costo_energia_m2_ts2");
-    const eM2Ts3 = sumCol(rowsPrincipal, "costo_energia_m2_ts3");
-    const totEnergia = eM1Ts1 + eM1Ts2 + eM1Ts3 + eM2Ts1 + eM2Ts2 + eM2Ts3;
+    const eM2Set1 = sumCol(rowsPrincipal, "costo_energia_m2_set1");
+    const eM2Set2 = sumCol(rowsPrincipal, "costo_energia_m2_set2");
+    const eM2Set3 = sumCol(rowsPrincipal, "costo_energia_m2_set3");
+    const totEnergia = eM1Ts1 + eM1Ts2 + eM1Ts3 + eM2Set1 + eM2Set2 + eM2Set3;
 
     const hsNorm = sumCol(rowsPrincipal, "plata_hs_normales") || sumCol(rowsRrhh, "plata_hs_normales");
     const hsExt = sumCol(rowsPrincipal, "plata_hs_extra") || sumCol(rowsRrhh, "plata_hs_extra");
@@ -1389,7 +1391,7 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
 
     const mesesNombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
     const detMes = Array.from({ length: 12 }, () => ({
-        eM1Ts1: 0, eM1Ts2: 0, eM1Ts3: 0, eM2Ts1: 0, eM2Ts2: 0, eM2Ts3: 0,
+        eM1Ts1: 0, eM1Ts2: 0, eM1Ts3: 0, eM2Set1: 0, eM2Set2: 0, eM2Set3: 0,
         hsNorm: 0, hsExt: 0, hsLic: 0,
         bioM1: 0, bioM2: 0, rsu: 0,
         panol: 0, comb: 0, pol: 0,
@@ -1404,9 +1406,9 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         d.eM1Ts1 += num(col(r, "costo_energia_m1_ts1"));
         d.eM1Ts2 += num(col(r, "costo_energia_m1_ts2"));
         d.eM1Ts3 += num(col(r, "costo_energia_m1_ts3"));
-        d.eM2Ts1 += num(col(r, "costo_energia_m2_ts1"));
-        d.eM2Ts2 += num(col(r, "costo_energia_m2_ts2"));
-        d.eM2Ts3 += num(col(r, "costo_energia_m2_ts3"));
+        d.eM2Set1 += num(col(r, "costo_energia_m2_set1"));
+        d.eM2Set2 += num(col(r, "costo_energia_m2_set2"));
+        d.eM2Set3 += num(col(r, "costo_energia_m2_set3"));
 
         d.hsNorm += num(col(r, "plata_hs_normales"));
         d.hsExt += num(col(r, "plata_hs_extra"));
@@ -1452,7 +1454,7 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         }
     });
 
-    const arrEnergia = detMes.map(d => d.eM1Ts1 + d.eM1Ts2 + d.eM1Ts3 + d.eM2Ts1 + d.eM2Ts2 + d.eM2Ts3);
+    const arrEnergia = detMes.map(d => d.eM1Ts1 + d.eM1Ts2 + d.eM1Ts3 + d.eM2Set1 + d.eM2Set2 + d.eM2Set3);
     const arrRrhh = detMes.map(d => d.hsNorm + d.hsExt + d.hsLic);
     const arrSubproductos = detMes.map(d => d.bioM1 + d.bioM2 + d.rsu);
     const arrCostesGen = detMes.map(d => d.panol + d.comb + d.pol);
@@ -1514,9 +1516,9 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
                                         ` M1 - TS1: ${fmtMoney(d.eM1Ts1)}`,
                                         ` M1 - TS2: ${fmtMoney(d.eM1Ts2)}`,
                                         ` M1 - TS3: ${fmtMoney(d.eM1Ts3)}`,
-                                        ` M2 - TS1: ${fmtMoney(d.eM2Ts1)}`,
-                                        ` M2 - TS2: ${fmtMoney(d.eM2Ts2)}`,
-                                        ` M2 - TS3: ${fmtMoney(d.eM2Ts3)}`
+                                        ` M2 - SET1: ${fmtMoney(d.eM2Set1)}`,
+                                        ` M2 - SET2: ${fmtMoney(d.eM2Set2)}`,
+                                        ` M2 - SET3: ${fmtMoney(d.eM2Set3)}`
                                     ];
                                 }
                                 if (dsIdx === 1) {
@@ -1577,8 +1579,8 @@ function renderCostePlantaInteractivo(rowsPrincipal, rowsRrhh, rowsCombustible) 
         {
             titulo: "Desglose: Energía (M1 y M2)",
             subtotal: totEnergia,
-            labels: ["M1 - TS1", "M1 - TS2", "M1 - TS3", "M2 - TS1", "M2 - TS2", "M2 - TS3"],
-            data: [eM1Ts1, eM1Ts2, eM1Ts3, eM2Ts1, eM2Ts2, eM2Ts3],
+            labels: ["M1 - TS1", "M1 - TS2", "M1 - TS3", "M2 - SET1", "M2 - SET2", "M2 - SET3"],
+            data: [eM1Ts1, eM1Ts2, eM1Ts3, eM2Set1, eM2Set2, eM2Set3],
             colors: ["#fde047", "#facc15", "#eab308", "#38bdf8", "#0284c7", "#0369a1"]
         },
         {
