@@ -484,8 +484,8 @@ function renderResumen(rows) {
                     "M1 - TS2 - Módulo 1",
                     "M1 - TS3 - Módulo 1",
                     "M2 - SET1 - Pretratamiento",
-                    "M2 - SET2 - Recirculación de Lodos",
-                    "M2 - SET3 -"
+                    "M2 - SET2 - Tratamiento Biológico",
+                    "M2 - SET3 - Tratamiento de Lodos"
                 ],
                 datasets: [{
                     data: valoresSets,
