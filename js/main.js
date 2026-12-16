@@ -702,7 +702,7 @@ function abrirModalDesvio(fecha, motivo) {
 // 3. FUNCIONAMIENTO
 // ============================================================================
 function renderFuncionamiento(rowsPrincipal, rowsEquipos) {
-    const rsuTot = sumCol(rowsPrincipal, "cant_rsu") || (sumCol(rowsPrincipal, "cant_rsu_m1") + sumCol(rowsPrincipal, "cant_rsu_m2"));
+    const rsuTot = sumCol(rowsPrincipal, "arenas_ton");
     setText("func_cant_rsu", fmtInt(rsuTot));
     setText("func_cant_ot", fmtInt(sumCol(rowsPrincipal, "cant_ot")));
 
