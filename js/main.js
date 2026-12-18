@@ -16,61 +16,55 @@ let rawDataPrincipal = [];
 let charts = {};
 
 const COORDS_MAPA_PLANTA = [
-    // Zona Izquierda Superior (Digestión, Deshidratación M2, Gasómetro, etc.)
-    { sector: "Antorcha", x: 3.5, y: 12 },
-    { sector: "Almacenador", x: 8.5, y: 16 },
-    { sector: "Deshidratación M2", x: 5.5, y: 31 },
-    { sector: "Drenajes de Deshidratación", x: 11.5, y: 24 },
-    { sector: "Caldera", x: 14.5, y: 26 },
-    { sector: "Gasómetro", x: 17.5, y: 15 },
-    { sector: "Digestión", x: 16.5, y: 34 },
-    { sector: "Mixtos", x: 21.5, y: 21 },
-    { sector: "Aguas Excedentes", x: 20.5, y: 28 },
-    { sector: "Flotación", x: 23.0, y: 28 },
-    { sector: "Drenajes Generales", x: 22.0, y: 36 },
-    { sector: "Espesador", x: 27.5, y: 29 },
-    { sector: "Parshall Descarga al río", x: 36.5, y: 23 },
+    // Zona Superior Izquierda (23, 24, 26, 27, 28, 29, 30, 46, 48, 49)
+    { sector: "Deshidratación M2", x: 5.5, y: 39 },
+    { sector: "Depósito (49)", x: 5.5, y: 46 },
+    { sector: "Almacenador", x: 11.0, y: 20 },
+    { sector: "Drenajes de Deshidratación", x: 15.5, y: 24 },
+    { sector: "Caldera", x: 18.0, y: 30 },
+    { sector: "Digestión", x: 20.5, y: 17 },
+    { sector: "Gasómetro", x: 24.5, y: 24 },
+    { sector: "Flotación", x: 26.5, y: 17 },
+    { sector: "Mixtos", x: 29.5, y: 25 },
+    { sector: "Espesador", x: 32.0, y: 21 },
+    { sector: "Depósito (49) - Sup", x: 36.5, y: 27 },
 
-    // Zona Izquierda Inferior (Reactores 1-4, Clarificadores 1-4, Soplantes M2)
-    { sector: "Grupo Electrógeno", x: 11.5, y: 56 },
-    { sector: "Sala de Soplantes M2", x: 10.5, y: 71 },
-    { sector: "Reactor 1", x: 15.0, y: 53 },
-    { sector: "Reactor 2", x: 15.0, y: 59 },
-    { sector: "Reactor 3", x: 15.0, y: 65 },
-    { sector: "Reactor 4", x: 15.0, y: 71 },
-    { sector: "Cámara de Recirculación de Lodos", x: 20.5, y: 63 },
-    { sector: "Clarificador 1", x: 24.5, y: 49 },
-    { sector: "Clarificador 2", x: 31.0, y: 50 },
-    { sector: "Cámara Distribución Clarificadores", x: 28.0, y: 58 },
-    { sector: "Clarificador 3", x: 24.5, y: 68 },
-    { sector: "Clarificador 4", x: 31.0, y: 68 },
+    // Zona Central Superior (38, 39, 41, 10, 11, 12, 37)
+    { sector: "Parshall Descarga al río (41)", x: 40.5, y: 25 },
+    { sector: "Parshall Descarga al río (38)", x: 48.5, y: 27 },
+    { sector: "Clarificador C", x: 52.5, y: 27 },
+    { sector: "Clarificador B", x: 56.5, y: 19 },
+    { sector: "Recirculación", x: 60.5, y: 15 },
+    { sector: "Clarificador A", x: 61.5, y: 27 },
 
-    // Zona Central (M1: Deshidratación M1, Clarificadores A/B/C, Reactores A/B/C)
-    { sector: "Parshall Descarga al río", x: 40.5, y: 42 },
-    { sector: "Sistema de Lavado", x: 44.5, y: 43 },
-    { sector: "Deshidratación M1", x: 40.0, y: 54 },
-    { sector: "Torre Tanque", x: 37.5, y: 66 },
-    { sector: "Grupo Electrógeno", x: 40.5, y: 66 },
-    { sector: "Sala de Soplantes M1", x: 43.5, y: 67 },
-    { sector: "Clarificador C", x: 47.5, y: 49 },
-    { sector: "Clarificador B", x: 52.5, y: 46 },
-    { sector: "Clarificador A", x: 57.5, y: 49 },
-    { sector: "Recirculación", x: 54.5, y: 57 },
-    { sector: "Partidora a Sedimentadores", x: 52.0, y: 63 },
-    { sector: "Reactor C", x: 48.0, y: 73 },
-    { sector: "Reactor B", x: 53.5, y: 73 },
-    { sector: "Reactor A", x: 59.0, y: 73 },
-    { sector: "Partidora a Reactores", x: 54.5, y: 82 },
-    { sector: "Pretratamiento M1", x: 65.5, y: 79 },
+    // Zona Inferior Izquierda (45, 22, 32, 42, 19, 16, 20, 18)
+    { sector: "Grupo Electrógeno", x: 13.5, y: 74 },
+    { sector: "Sala de Soplantes M2", x: 18.5, y: 78 },
+    { sector: "Reactores Biológicos", x: 22.0, y: 81 },
+    { sector: "Cámara de Recirculación de Lodos", x: 24.5, y: 86 },
+    { sector: "Clarificador 3", x: 29.5, y: 79 },
+    { sector: "Cámara Distribución Clarificadores", x: 32.5, y: 81 },
+    { sector: "Clarificador 4", x: 35.5, y: 79 },
+    { sector: "Clarificador 2", x: 39.5, y: 84 },
 
-    // Zona Derecha (Sedimentadores M2, Pretratamiento M2, Desarenador, Grasa)
-    { sector: "Sedimentador 2 M2", x: 83.5, y: 72 },
-    { sector: "Recirculación", x: 87.5, y: 64 },
-    { sector: "Sedimentador 1 M2", x: 90.5, y: 72 },
-    { sector: "Sistema de Drenajes", x: 88.5, y: 81 },
-    { sector: "Grasa", x: 96.0, y: 62 },
-    { sector: "Desarenador", x: 96.0, y: 71 },
-    { sector: "Pretratamiento M2", x: 96.0, y: 80 }
+    // Zona Inferior Central (14, 13, 15, 9, 8, 43, 7, 44, 6)
+    { sector: "Grupo Electrógeno (M1)", x: 45.5, y: 81 },
+    { sector: "Sala de Soplantes M1", x: 48.5, y: 83 },
+    { sector: "Deshidratación M1", x: 50.5, y: 87 },
+    { sector: "Reactor C", x: 52.5, y: 78 },
+    { sector: "Reactor B", x: 56.5, y: 78 },
+    { sector: "Partidora a Reactores", x: 58.0, y: 84 },
+    { sector: "Reactor A", x: 60.5, y: 78 },
+    { sector: "Partidora a Sedimentadores", x: 63.0, y: 86 },
+    { sector: "Pretratamiento M1", x: 66.5, y: 74 },
+
+    // Zona Derecha (5, 36, 4, 1, 2, 3)
+    { sector: "Sedimentador 1° N° 2", x: 83.5, y: 78 },
+    { sector: "Recirculación (36)", x: 85.0, y: 25 },
+    { sector: "Sedimentador 1° N° 1", x: 89.5, y: 78 },
+    { sector: "Pretratamiento M2", x: 93.5, y: 82 },
+    { sector: "Desarenador", x: 98.0, y: 74 },
+    { sector: "Grasas", x: 94.5, y: 22 }
 ];
 
 // ============================================================================
@@ -424,22 +418,22 @@ function renderResumen(rows) {
     const volM1 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m1")), 0);
     const volM2 = rows.reduce((a, r) => a + num(col(r, "caudal_trat_m2")), 0);
 
-    setText("m1_dbo_ent", fmtInt(m1DboEnt));
+    setText("m1_dbo_ent", `± ${fmtInt(m1DboEnt)}`);
     setText("m1_dbo_sal", fmtInt(m1DboSal));
-    setText("m1_dqo_ent", fmtInt(m1DqoEnt));
+    setText("m1_dqo_ent", `± ${fmtInt(m1DqoEnt)}`);
     setText("m1_dqo_sal", fmtInt(m1DqoSal));
-    setText("m1_mes_ent", fmtInt(m1MesEnt));
+    setText("m1_mes_ent", `± ${fmtInt(m1MesEnt)}`);
     setText("m1_mes_sal", fmtInt(m1MesSal));
     setText("m1_caudal_dis", fmtDec(qDisM1, 1));
     setText("m1_caudal_trat", fmtDec(qTratM1, 2));
     setText("m1_energia_val", fmtInt(eM1));
     setText("m1_kw_m3", fmtDec(volM1 > 0 ? eM1 / volM1 : 0, 3));
 
-    setText("m2_dbo_ent", fmtInt(m2DboEnt));
+    setText("m2_dbo_ent", `± ${fmtInt(m2DboEnt)}`);
     setText("m2_dbo_sal", fmtInt(m2DboSal));
-    setText("m2_dqo_ent", fmtInt(m2DqoEnt));
+    setText("m2_dqo_ent", `± ${fmtInt(m2DqoEnt)}`);
     setText("m2_dqo_sal", fmtInt(m2DqoSal));
-    setText("m2_mes_ent", fmtInt(m2MesEnt));
+    setText("m2_mes_ent", `± ${fmtInt(m2MesEnt)}`);
     setText("m2_mes_sal", fmtInt(m2MesSal));
     setText("m2_caudal_dis", fmtDec(qDisM2, 1));
     setText("m2_caudal_trat", fmtDec(qTratM2, 2));
@@ -566,15 +560,15 @@ function renderProceso(rows) {
     const m1MesEntAvg = avgCol(rows, "mes_ent_m1");
     const m1MesSalAvg = avgCol(rows, "mes_sal_m1");
 
-    setText("proc_dbo_ent_m1", fmtInt(m1DboEntAvg));
+    setText("proc_dbo_ent_m1", `± ${fmtInt(m1DboEntAvg)}`);
     setText("proc_dbo_sal_m1", fmtInt(m1DboSalAvg));
     setText("proc_rem_dbo_m1", fmtDec(calcRem(sumCol(rows, "dbo_ent_m1"), sumCol(rows, "dbo_sal_m1")), 1));
 
-    setText("proc_dqo_ent_m1", fmtInt(m1DqoEntAvg));
+    setText("proc_dqo_ent_m1", `± ${fmtInt(m1DqoEntAvg)}`);
     setText("proc_dqo_sal_m1", fmtInt(m1DqoSalAvg));
     setText("proc_rem_dqo_m1", fmtDec(calcRem(sumCol(rows, "dqo_ent_m1"), sumCol(rows, "dqo_sal_m1")), 1));
 
-    setText("proc_mes_ent_m1", fmtInt(m1MesEntAvg));
+    setText("proc_mes_ent_m1", `± ${fmtInt(m1MesEntAvg)}`);
     setText("proc_mes_sal_m1", fmtInt(m1MesSalAvg));
     setText("proc_rem_mes_m1", fmtDec(calcRem(sumCol(rows, "mes_ent_m1"), sumCol(rows, "mes_sal_m1")), 1));
 
@@ -587,15 +581,15 @@ function renderProceso(rows) {
     const m2MesEntAvg = avgCol(rows, "mes_ent_m2");
     const m2MesSalAvg = avgCol(rows, "mes_sal_m2");
 
-    setText("proc_dbo_ent_m2", fmtInt(m2DboEntAvg));
+    setText("proc_dbo_ent_m2", `± ${fmtInt(m2DboEntAvg)}`);
     setText("proc_dbo_sal_m2", fmtInt(m2DboSalAvg));
     setText("proc_rem_dbo_m2", fmtDec(calcRem(sumCol(rows, "dbo_ent_m2"), sumCol(rows, "dbo_sal_m2")), 1));
 
-    setText("proc_dqo_ent_m2", fmtInt(m2DqoEntAvg));
+    setText("proc_dqo_ent_m2", `± ${fmtInt(m2DqoEntAvg)}`);
     setText("proc_dqo_sal_m2", fmtInt(m2DqoSalAvg));
     setText("proc_rem_dqo_m2", fmtDec(calcRem(sumCol(rows, "dqo_ent_m2"), sumCol(rows, "dqo_sal_m2")), 1));
 
-    setText("proc_mes_ent_m2", fmtInt(m2MesEntAvg));
+    setText("proc_mes_ent_m2", `± ${fmtInt(m2MesEntAvg)}`);
     setText("proc_mes_sal_m2", fmtInt(m2MesSalAvg));
     setText("proc_rem_mes_m2", fmtDec(calcRem(sumCol(rows, "mes_ent_m2"), sumCol(rows, "mes_sal_m2")), 1));
 
@@ -681,8 +675,14 @@ function updateChartLimites(param, btn) {
 
     const rowsF = rawDataPrincipal.filter(r => col(r, "fecha") !== "");
     const labels = rowsF.map(r => col(r, "fecha"));
-    const dataM1 = rowsF.map(r => { const v = num(col(r, `${param}_m1`)); return v === 0 ? null : v; });
-    const dataM2 = rowsF.map(r => { const v = num(col(r, `${param}_m2`)); return v === 0 ? null : v; });
+    const dataM1 = rowsF.map(r => {
+        const v = num(col(r, `${param}_m1`));
+        return v === 0 ? null : v;
+    });
+    const dataM2 = rowsF.map(r => {
+        const v = num(col(r, `${param}_m2`));
+        return v === 0 ? null : v;
+    });
 
     destroyChart("chartLimitesLine");
     const ctx = document.getElementById("chartLimitesLine");
@@ -697,6 +697,7 @@ function updateChartLimites(param, btn) {
                     label: "Módulo 1",
                     data: dataM1,
                     showLine: false,
+                    spanGaps: true,
                     borderColor: "#22d3ee",
                     backgroundColor: "#22d3ee",
                     pointRadius: 4,
@@ -706,6 +707,7 @@ function updateChartLimites(param, btn) {
                     label: "Módulo 2",
                     data: dataM2,
                     showLine: false,
+                    spanGaps: true,
                     borderColor: "#34d399",
                     backgroundColor: "#34d399",
                     pointRadius: 4,
