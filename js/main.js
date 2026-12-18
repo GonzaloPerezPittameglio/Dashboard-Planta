@@ -662,8 +662,8 @@ function updateChartLimites(param, btn) {
 
     const rowsF = rawDataPrincipal.filter(r => col(r, "fecha") !== "");
     const labels = rowsF.map(r => col(r, "fecha"));
-    const dataM1 = rowsF.map(r => num(col(r, `${param}_m1`)));
-    const dataM2 = rowsF.map(r => num(col(r, `${param}_m2`)));
+    const dataM1 = rowsF.map(r => { const v = num(col(r, `${param}_m1`)); return v === 0 ? null : v; });
+    const dataM2 = rowsF.map(r => { const v = num(col(r, `${param}_m2`)); return v === 0 ? null : v; });
 
     destroyChart("chartLimitesLine");
     const ctx = document.getElementById("chartLimitesLine");
