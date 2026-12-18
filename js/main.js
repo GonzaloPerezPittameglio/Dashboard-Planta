@@ -16,55 +16,42 @@ let rawDataPrincipal = [];
 let charts = {};
 
 const COORDS_MAPA_PLANTA = [
-    // Zona Superior Izquierda (23, 24, 26, 27, 28, 29, 30, 46, 48, 49)
-    { sector: "Deshidratación M2", x: 5.5, y: 39 },
-    { sector: "Depósito (49)", x: 5.5, y: 46 },
-    { sector: "Almacenador", x: 11.0, y: 20 },
-    { sector: "Drenajes de Deshidratación", x: 15.5, y: 24 },
-    { sector: "Caldera", x: 18.0, y: 30 },
-    { sector: "Digestión", x: 20.5, y: 17 },
-    { sector: "Gasómetro", x: 24.5, y: 24 },
-    { sector: "Flotación", x: 26.5, y: 17 },
-    { sector: "Mixtos", x: 29.5, y: 25 },
-    { sector: "Espesador", x: 32.0, y: 21 },
-    { sector: "Depósito (49) - Sup", x: 36.5, y: 27 },
+    // Zona Izquierda (M2 y Digestión)
+    { sector: "Silo de Lodos", x: 5.5, y: 15 },
+    { sector: "Deshidratación M2", x: 5.2, y: 27 },
+    { sector: "Estación Transformadora 3", x: 4.8, y: 37 },
+    { sector: "Gasómetro", x: 16.5, y: 12 },
+    { sector: "Caldera", x: 13.0, y: 22 },
+    { sector: "Digestor", x: 14.5, y: 31 },
+    { sector: "Flotador", x: 19.5, y: 22 },
+    { sector: "Espesador", x: 23.8, y: 28 },
+    { sector: "Depósito de Hidrocarburo", x: 27.5, y: 19 },
+    { sector: "Reactor 1", x: 16.0, y: 51 },
+    { sector: "Reactor 2", x: 16.0, y: 58 },
+    { sector: "Reactor 3", x: 16.0, y: 65 },
+    { sector: "Reactor 4", x: 16.0, y: 72 },
+    { sector: "Sala de Soplantes M2", x: 10.5, y: 71 },
+    { sector: "Clarificador 1", x: 24.5, y: 49 },
+    { sector: "Clarificador 2", x: 31.0, y: 50 },
+    { sector: "Cámara de Distribución de Clarificadores", x: 28.0, y: 58 },
+    { sector: "Clarificador 3", x: 24.5, y: 67 },
+    { sector: "Clarificador 4", x: 31.0, y: 68 },
 
-    // Zona Central Superior (38, 39, 41, 10, 11, 12, 37)
-    { sector: "Parshall Descarga al río (41)", x: 40.5, y: 25 },
-    { sector: "Parshall Descarga al río (38)", x: 48.5, y: 27 },
-    { sector: "Clarificador C", x: 52.5, y: 27 },
-    { sector: "Clarificador B", x: 56.5, y: 19 },
-    { sector: "Recirculación", x: 60.5, y: 15 },
-    { sector: "Clarificador A", x: 61.5, y: 27 },
+    // Zona Central (M1)
+    { sector: "Deshidratación M1", x: 39.5, y: 53 },
+    { sector: "Grupo Electrógeno", x: 39.5, y: 64 },
+    { sector: "Sala Soplantes M1", x: 41.8, y: 72 },
+    { sector: "Clarificador C", x: 47.0, y: 49 },
+    { sector: "Clarificador B", x: 52.5, y: 46 },
+    { sector: "Clarificador A", x: 57.5, y: 49 },
+    { sector: "Reactor C", x: 47.0, y: 72 },
+    { sector: "Reactor B", x: 52.0, y: 72 },
+    { sector: "Reactor A", x: 57.0, y: 72 },
+    { sector: "Pretratamiento M1", x: 64.0, y: 81 },
 
-    // Zona Inferior Izquierda (45, 22, 32, 42, 19, 16, 20, 18)
-    { sector: "Grupo Electrógeno", x: 13.5, y: 74 },
-    { sector: "Sala de Soplantes M2", x: 18.5, y: 78 },
-    { sector: "Reactores Biológicos", x: 22.0, y: 81 },
-    { sector: "Cámara de Recirculación de Lodos", x: 24.5, y: 86 },
-    { sector: "Clarificador 3", x: 29.5, y: 79 },
-    { sector: "Cámara Distribución Clarificadores", x: 32.5, y: 81 },
-    { sector: "Clarificador 4", x: 35.5, y: 79 },
-    { sector: "Clarificador 2", x: 39.5, y: 84 },
-
-    // Zona Inferior Central (14, 13, 15, 9, 8, 43, 7, 44, 6)
-    { sector: "Grupo Electrógeno (M1)", x: 45.5, y: 81 },
-    { sector: "Sala de Soplantes M1", x: 48.5, y: 83 },
-    { sector: "Deshidratación M1", x: 50.5, y: 87 },
-    { sector: "Reactor C", x: 52.5, y: 78 },
-    { sector: "Reactor B", x: 56.5, y: 78 },
-    { sector: "Partidora a Reactores", x: 58.0, y: 84 },
-    { sector: "Reactor A", x: 60.5, y: 78 },
-    { sector: "Partidora a Sedimentadores", x: 63.0, y: 86 },
-    { sector: "Pretratamiento M1", x: 66.5, y: 74 },
-
-    // Zona Derecha (5, 36, 4, 1, 2, 3)
-    { sector: "Sedimentador 1° N° 2", x: 83.5, y: 78 },
-    { sector: "Recirculación (36)", x: 85.0, y: 25 },
-    { sector: "Sedimentador 1° N° 1", x: 89.5, y: 78 },
-    { sector: "Pretratamiento M2", x: 93.5, y: 82 },
-    { sector: "Desarenador", x: 98.0, y: 74 },
-    { sector: "Grasas", x: 94.5, y: 22 }
+    // Zona Derecha
+    { sector: "Sedimentador 1", x: 84.5, y: 75 },
+    { sector: "Sedimentador 2", x: 90.5, y: 75 }
 ];
 
 // ============================================================================
