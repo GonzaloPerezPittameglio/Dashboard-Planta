@@ -16,42 +16,61 @@ let rawDataPrincipal = [];
 let charts = {};
 
 const COORDS_MAPA_PLANTA = [
-    // Zona Izquierda (M2 y Digestión)
-    { sector: "Silo de Lodos", x: 5.5, y: 15 },
-    { sector: "Deshidratación M2", x: 5.2, y: 27 },
-    { sector: "Estación Transformadora 3", x: 4.8, y: 37 },
-    { sector: "Gasómetro", x: 16.5, y: 12 },
-    { sector: "Caldera", x: 13.0, y: 22 },
-    { sector: "Digestor", x: 14.5, y: 31 },
-    { sector: "Flotador", x: 19.5, y: 22 },
-    { sector: "Espesador", x: 23.8, y: 28 },
-    { sector: "Depósito de Hidrocarburo", x: 27.5, y: 19 },
-    { sector: "Reactor 1", x: 16.0, y: 51 },
-    { sector: "Reactor 2", x: 16.0, y: 58 },
-    { sector: "Reactor 3", x: 16.0, y: 65 },
-    { sector: "Reactor 4", x: 16.0, y: 72 },
+    // Zona Izquierda Superior (Digestión, Deshidratación M2, Gasómetro, etc.)
+    { sector: "Antorcha", x: 3.5, y: 12 },
+    { sector: "Almacenador", x: 8.5, y: 16 },
+    { sector: "Deshidratación M2", x: 5.5, y: 31 },
+    { sector: "Drenajes de Deshidratación", x: 11.5, y: 24 },
+    { sector: "Caldera", x: 14.5, y: 26 },
+    { sector: "Gasómetro", x: 17.5, y: 15 },
+    { sector: "Digestión", x: 16.5, y: 34 },
+    { sector: "Mixtos", x: 21.5, y: 21 },
+    { sector: "Aguas Excedentes", x: 20.5, y: 28 },
+    { sector: "Flotación", x: 23.0, y: 28 },
+    { sector: "Drenajes Generales", x: 22.0, y: 36 },
+    { sector: "Espesador", x: 27.5, y: 29 },
+    { sector: "Parshall Descarga al río", x: 36.5, y: 23 },
+
+    // Zona Izquierda Inferior (Reactores 1-4, Clarificadores 1-4, Soplantes M2)
+    { sector: "Grupo Electrógeno", x: 11.5, y: 56 },
     { sector: "Sala de Soplantes M2", x: 10.5, y: 71 },
+    { sector: "Reactor 1", x: 15.0, y: 53 },
+    { sector: "Reactor 2", x: 15.0, y: 59 },
+    { sector: "Reactor 3", x: 15.0, y: 65 },
+    { sector: "Reactor 4", x: 15.0, y: 71 },
+    { sector: "Cámara de Recirculación de Lodos", x: 20.5, y: 63 },
     { sector: "Clarificador 1", x: 24.5, y: 49 },
     { sector: "Clarificador 2", x: 31.0, y: 50 },
-    { sector: "Cámara de Distribución de Clarificadores", x: 28.0, y: 58 },
-    { sector: "Clarificador 3", x: 24.5, y: 67 },
+    { sector: "Cámara Distribución Clarificadores", x: 28.0, y: 58 },
+    { sector: "Clarificador 3", x: 24.5, y: 68 },
     { sector: "Clarificador 4", x: 31.0, y: 68 },
 
-    // Zona Central (M1)
-    { sector: "Deshidratación M1", x: 39.5, y: 53 },
-    { sector: "Grupo Electrógeno", x: 39.5, y: 64 },
-    { sector: "Sala Soplantes M1", x: 41.8, y: 72 },
-    { sector: "Clarificador C", x: 47.0, y: 49 },
+    // Zona Central (M1: Deshidratación M1, Clarificadores A/B/C, Reactores A/B/C)
+    { sector: "Parshall Descarga al río", x: 40.5, y: 42 },
+    { sector: "Sistema de Lavado", x: 44.5, y: 43 },
+    { sector: "Deshidratación M1", x: 40.0, y: 54 },
+    { sector: "Torre Tanque", x: 37.5, y: 66 },
+    { sector: "Grupo Electrógeno", x: 40.5, y: 66 },
+    { sector: "Sala de Soplantes M1", x: 43.5, y: 67 },
+    { sector: "Clarificador C", x: 47.5, y: 49 },
     { sector: "Clarificador B", x: 52.5, y: 46 },
     { sector: "Clarificador A", x: 57.5, y: 49 },
-    { sector: "Reactor C", x: 47.0, y: 72 },
-    { sector: "Reactor B", x: 52.0, y: 72 },
-    { sector: "Reactor A", x: 57.0, y: 72 },
-    { sector: "Pretratamiento M1", x: 64.0, y: 81 },
+    { sector: "Recirculación", x: 54.5, y: 57 },
+    { sector: "Partidora a Sedimentadores", x: 52.0, y: 63 },
+    { sector: "Reactor C", x: 48.0, y: 73 },
+    { sector: "Reactor B", x: 53.5, y: 73 },
+    { sector: "Reactor A", x: 59.0, y: 73 },
+    { sector: "Partidora a Reactores", x: 54.5, y: 82 },
+    { sector: "Pretratamiento M1", x: 65.5, y: 79 },
 
-    // Zona Derecha
-    { sector: "Sedimentador 1", x: 84.5, y: 75 },
-    { sector: "Sedimentador 2", x: 90.5, y: 75 }
+    // Zona Derecha (Sedimentadores M2, Pretratamiento M2, Desarenador, Grasa)
+    { sector: "Sedimentador 2 M2", x: 83.5, y: 72 },
+    { sector: "Recirculación", x: 87.5, y: 64 },
+    { sector: "Sedimentador 1 M2", x: 90.5, y: 72 },
+    { sector: "Sistema de Drenajes", x: 88.5, y: 81 },
+    { sector: "Grasa", x: 96.0, y: 62 },
+    { sector: "Desarenador", x: 96.0, y: 71 },
+    { sector: "Pretratamiento M2", x: 96.0, y: 80 }
 ];
 
 // ============================================================================
