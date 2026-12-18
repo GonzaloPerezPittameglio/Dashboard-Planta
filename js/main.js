@@ -484,8 +484,8 @@ function renderResumen(rows) {
                     "M1 - TS2 - Módulo 1",
                     "M1 - TS3 - Módulo 1",
                     "M2 - SET1 - Pretratamiento",
-                    "M2 - SET2 - Tratamiento Biológico",
-                    "M2 - SET3 - Tratamiento de Lodos"
+                    "M2 - SET2 - Recirculación de Lodos",
+                    "M2 - SET3 -"
                 ],
                 datasets: [{
                     data: valoresSets,
@@ -540,7 +540,6 @@ function renderResumen(rows) {
 function renderProceso(rows) {
     const calcRem = (ent, sal) => (ent > 0 ? Math.max(0, ((ent - sal) / ent) * 100) : 0);
 
-    // M1: Ent (mg/L), Sal (mg/L) y % acumulado de todo el mes
     const m1DboEntAvg = avgCol(rows, "dbo_ent_m1");
     const m1DboSalAvg = avgCol(rows, "dbo_sal_m1");
     const m1DqoEntAvg = avgCol(rows, "dqo_ent_m1");
@@ -562,7 +561,6 @@ function renderProceso(rows) {
 
     setText("proc_norma_m1", fmtInt(sumCol(rows, "fuera_norma_m1")));
 
-    // M2: Ent (mg/L), Sal (mg/L) y % acumulado de todo el mes
     const m2DboEntAvg = avgCol(rows, "dbo_ent_m2");
     const m2DboSalAvg = avgCol(rows, "dbo_sal_m2");
     const m2DqoEntAvg = avgCol(rows, "dqo_ent_m2");
@@ -584,11 +582,11 @@ function renderProceso(rows) {
 
     setText("proc_norma_m2", fmtInt(sumCol(rows, "fuera_norma_m2")));
 
-    const volM1 = sumCol(rows, "biosolidos_m1") || sumCol(rows, "bio_vol_m1");
+    const volM1 = sumCol(rows, "biosolidos_ton_m1") || sumCol(rows, "biosolidos_m1") || sumCol(rows, "bio_vol_m1");
     const msM1 = avgCol(rows, "porc_ms_m1") || avgCol(rows, "bio_ms_m1");
     const tonM1 = sumCol(rows, "ton_ms_m1") || sumCol(rows, "bio_ton_m1") || (volM1 * (msM1 / 100));
 
-    const volM2 = sumCol(rows, "biosolidos_m2") || sumCol(rows, "bio_vol_m2");
+    const volM2 = sumCol(rows, "biosolidos_ton_m2") || sumCol(rows, "biosolidos_m2") || sumCol(rows, "bio_vol_m2");
     const msM2 = avgCol(rows, "porc_ms_m2") || avgCol(rows, "bio_ms_m2");
     const tonM2 = sumCol(rows, "ton_ms_m2") || sumCol(rows, "bio_ton_m2") || (volM2 * (msM2 / 100));
 
@@ -659,8 +657,8 @@ function updateChartLimites(param, btn) {
         btn.classList.add("active");
     }
 
-    const limites = { dbo_ent: 250, dbo_sal: 50, dqo_sal: 250, mes_sal: 70 };
-    const limiteVal = limites[param] || 50;
+    const limites = { dbo_ent: 200, dbo_sal: 30, dqo_sal: 125, mes_sal: 35 };
+    const limiteVal = limites[param] || 30;
 
     const rowsF = rawDataPrincipal.filter(r => col(r, "fecha") !== "");
     const labels = rowsF.map(r => col(r, "fecha"));
@@ -676,14 +674,31 @@ function updateChartLimites(param, btn) {
         data: {
             labels,
             datasets: [
-                { label: "Módulo 1", data: dataM1, borderColor: "#22d3ee", tension: 0.3 },
-                { label: "Módulo 2", data: dataM2, borderColor: "#34d399", tension: 0.3 },
+                {
+                    label: "Módulo 1",
+                    data: dataM1,
+                    showLine: false,
+                    borderColor: "#22d3ee",
+                    backgroundColor: "#22d3ee",
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: "Módulo 2",
+                    data: dataM2,
+                    showLine: false,
+                    borderColor: "#34d399",
+                    backgroundColor: "#34d399",
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
                 {
                     label: `Límite Norma (${limiteVal} mg/L)`,
                     data: labels.map(() => limiteVal),
                     borderColor: "#ef4444",
                     borderDash: [6, 6],
-                    pointRadius: 0
+                    pointRadius: 0,
+                    pointHoverRadius: 0
                 }
             ]
         },
@@ -866,7 +881,6 @@ function renderMantenimiento(rows) {
 
     renderDoughnut("chartMantTortas", ["Preventivos", "Correctivos", "Actividades"], [prev, corr, act], ["#10b981", "#ef4444", "#06b6d4"]);
 
-    // Criticidad interactiva: Correctivos vs Preventivos
     const critCorr = [sumCol(rows, "corr_alto"), sumCol(rows, "corr_medio"), sumCol(rows, "corr_bajo")];
     const critPrev = [sumCol(rows, "prev_alto"), sumCol(rows, "prev_medio"), sumCol(rows, "prev_bajo")];
 
@@ -1160,7 +1174,6 @@ function renderControlYGestion(rowsPrincipal, rowsPanol, rowsRrhh, rowsCombustib
     setText("gest_plata_rrhh_licencia", fmtMoney(pLic));
     setText("gest_plata_rrhh_total", fmtMoney(pNorm + pExt + pLic));
 
-    // Costo Energía: M1 (TS1, TS2, TS3) y M2 (SET1, SET2, SET3)
     const cM1Ts1 = sumCol(rowsPrincipal, "costo_energia_m1_ts1");
     const cM1Ts2 = sumCol(rowsPrincipal, "costo_energia_m1_ts2");
     const cM1Ts3 = sumCol(rowsPrincipal, "costo_energia_m1_ts3");
